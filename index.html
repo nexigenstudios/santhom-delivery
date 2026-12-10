@@ -313,9 +313,8 @@ function norm(d) {
 const billLabel = o => o.billNo ? ('#' + (o.billSeries === 'meat' ? 'M-' : '') + o.billNo) : (o.orderId || o.id.slice(0, 8));
 const custKey = o => o.userId || (o.phone ? 'p' + String(o.phone).replace(/\D/g, '').slice(-10) : 'n' + String(o.name || '').trim().toLowerCase());
 
-// Only accepted orders, never walk-in bills, never orders the admin has hidden
+// Only accepted orders (customer orders and POS bills), never orders the admin has hidden
 function eligible(o) {
-  if (o.source === 'billing') return false;
   if (o.hideFromDelivery === true) return false;
   if (me && me.hostelId && o.hostelId && o.hostelId !== me.hostelId) return false;
   return true;

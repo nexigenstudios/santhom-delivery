@@ -94,18 +94,18 @@ button, .btn { touch-action: manipulation; cursor: pointer; font-family: inherit
 .bill.open .chev { transform: rotate(180deg); }
 .bill.solo .bill-h { cursor: default; }
 .bill.solo .chev { display: none; }
-.it { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f3f4f6; }
+.it { display: grid; align-items: center; padding: 9px 0; border-bottom: 1px solid #f3f4f6; }
 .ph { width: 46px; height: 46px; border-radius: 8px; background: #f3f4f6; color: #9ca3af; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; flex-shrink: 0; }
 .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .it-name { font-size: 13px; font-weight: 600; }
 .it-sub { font-size: 11px; color: #9ca3af; margin-top: 2px; }
-.it-amt { flex: 1; text-align: right; font-weight: 700; color: #2d8a45; font-size: 13px; white-space: nowrap; }
-.it-h { display: flex; gap: 10px; padding: 8px 0 6px; border-bottom: 1px solid #f3f4f6; font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .06em; }
-.it-h span:nth-child(1) { width: 46px; flex-shrink: 0; }
-.it-h span:nth-child(2) { flex: 1; }
-.it-h span:nth-child(3) { width: 28px; text-align: center; flex-shrink: 0; }
-.it-h span:nth-child(4) { flex: 1; text-align: right; }
-.it-q { width: 28px; text-align: center; font-weight: 800; font-size: 15px; color: #111827; flex-shrink: 0; }
+.it-amt { text-align: right; font-weight: 700; color: #2d8a45; font-size: 13px; white-space: nowrap; }
+.it, .it-h { grid-template-columns: 46px minmax(0, 1fr) 34px minmax(0, 1fr); column-gap: 10px; }
+@media (max-width: 400px) { .it, .it-h { grid-template-columns: 46px minmax(0, 1.5fr) 30px minmax(0, 1fr); column-gap: 8px; } }
+.it-h { display: grid; padding: 8px 0 6px; border-bottom: 1px solid #f3f4f6; font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .06em; }
+.it-h span:nth-child(3) { text-align: center; }
+.it-h span:nth-child(4) { text-align: right; }
+.it-q { text-align: center; font-weight: 800; font-size: 15px; color: #111827; }
 .tag { font-size: 10px; background: #ecfdf5; color: #166534; border-radius: 4px; padding: 1px 5px; font-weight: 700; }
 .row { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; color: #4b5563; }
 .row.tot { font-size: 15px; font-weight: 800; color: #111827; border-top: 2px solid #f3f4f6; margin-top: 4px; padding-top: 9px; }
@@ -475,7 +475,7 @@ function billHtml(o, multi, readOnly, open) {
       <div class="ph"><span class="material-symbols-outlined ms" style="font-size:22px;">inventory_2</span>${i.imageUrl ? `<img src="${esc(i.imageUrl)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
       <div style="min-width:0;flex:1;">
         <div class="it-name">${esc(i.name)}</div>
-        <div class="it-sub">${i.selectedWeight ? `<span class="tag">${esc(i.selectedWeight)}</span> ` : ''}${inr(i.price)} \u00D7 ${esc(i.qty)}</div>
+        ${i.selectedWeight ? `<div class="it-sub"><span class="tag">${esc(i.selectedWeight)}</span></div>` : ''}
       </div>
       <div class="it-q">${esc(i.qty)}</div>
       <div class="it-amt">${inr((i.price || 0) * (i.qty || 0))}</div>

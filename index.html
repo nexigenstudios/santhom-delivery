@@ -123,6 +123,39 @@ button, .btn { touch-action: manipulation; cursor: pointer; font-family: inherit
 #toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(8px); background: #111827; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 999; opacity: 0; transition: all .3s; border-left: 3px solid #2d8a45; max-width: 92vw; pointer-events: none; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 #err-box { font-family: monospace; font-size: 11px; background: #fef2f2; color: #7f1d1d; border-radius: 8px; padding: 8px 10px; margin-top: 8px; display: inline-block; }
+
+/* ---------- sidebar (Delivery / Packing switch) ---------- */
+#sidebar-bd { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 150; display: none; }
+#sidebar-bd.open { display: block; }
+#sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: 272px; max-width: 84vw; background: #fff; z-index: 160; transform: translateX(-102%); transition: transform .22s ease; display: flex; flex-direction: column; box-shadow: 6px 0 30px rgba(0,0,0,.15); padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+#sidebar.open { transform: none; }
+.sb-head { display: flex; align-items: center; gap: 10px; padding: 16px 14px; border-bottom: 1px solid #f3f4f6; }
+.sb-nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+.sb-lbl { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .08em; padding: 4px 8px 8px; }
+.sb-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 12px; margin-bottom: 6px; border: none; border-radius: 12px; background: #f3f4f6; color: #374151; font-size: 14px; font-weight: 700; text-align: left; }
+.sb-item .sb-txt { flex: 1; min-width: 0; }
+.sb-item .sb-note { display: block; font-size: 10px; font-weight: 600; opacity: .75; margin-top: 1px; }
+.sb-item .sb-count { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: #2563eb; color: #fff; font-size: 11px; font-weight: 800; display: none; align-items: center; justify-content: center; }
+.sb-item.active { background: #1a5c2a; color: #fff; }
+.sb-item.active .sb-count { background: #fff; color: #1a5c2a; }
+.sb-item.off { opacity: .5; }
+.sb-foot { padding: 10px; border-top: 1px solid #f3f4f6; }
+.sb-out { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border: none; border-radius: 12px; background: #fef2f2; color: #b91c1c; font-size: 13px; font-weight: 700; }
+.badge-packed { background: #ffedd5; color: #9a3412; }
+
+/* ---------- packing mode accent ---------- */
+body.mode-packing #topbar { border-bottom: 2px solid #c2410c; }
+body.mode-packing .tab-btn.active { background: #c2410c; }
+body.mode-packing .btn-main { background: #c2410c; }
+body.mode-packing .btn-main.dark { background: #9a3412; }
+body.mode-packing #cf-yes { background: #c2410c !important; }
+body.mode-packing .bill-no, body.mode-packing .bill-total { color: #9a3412; }
+body.mode-packing .it-amt { color: #c2410c; }
+body.mode-packing .stat-n { color: #c2410c !important; }
+body.mode-packing .sb-item.active { background: #c2410c; }
+body.mode-packing .sb-item.active .sb-count { color: #c2410c; }
+body.mode-packing .input-f:focus { border-color: #c2410c; }
+body.mode-packing .done-line { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
 </style>
 </head>
 <body>
@@ -153,9 +186,10 @@ button, .btn { touch-action: manipulation; cursor: pointer; font-family: inherit
 <!-- APP -->
 <div id="app">
   <div id="topbar">
+    <button class="icon-btn btn" id="menu-btn" onclick="openSidebar()" title="Menu"><span class="material-symbols-outlined ms" style="font-size:22px;">menu</span></button>
     <div class="logo-sm"><img src="logo.png" alt="" onerror="this.style.display='none'"></div>
     <div style="flex:1;min-width:0;">
-      <div style="font-size:15px;font-weight:800;">Santhom Delivery</div>
+      <div id="app-title" style="font-size:15px;font-weight:800;">Santhom Delivery</div>
       <div id="worker-name" style="font-size:11px;color:#6b7280;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
     </div>
     <button id="install-top" class="icon-btn btn" onclick="installApp()" title="Install app" style="display:none;"><span class="material-symbols-outlined ms" style="font-size:20px;">download</span></button>
@@ -164,11 +198,11 @@ button, .btn { touch-action: manipulation; cursor: pointer; font-family: inherit
 
   <div id="main">
     <div class="stat-card">
-      <div><div class="stat-n" style="color:#2d8a45;" id="st-cust">0</div><div class="stat-l">Customers</div></div>
+      <div><div class="stat-n" style="color:#2d8a45;" id="st-cust">0</div><div class="stat-l" id="sl-1">Customers</div></div>
       <i></i>
-      <div><div class="stat-n" style="color:#2563eb;" id="st-bills">0</div><div class="stat-l">Bills to deliver</div></div>
+      <div><div class="stat-n" style="color:#2563eb;" id="st-bills">0</div><div class="stat-l" id="sl-2">Bills to deliver</div></div>
       <i></i>
-      <div><div class="stat-n" style="color:#1a5c2a;" id="st-done">0</div><div class="stat-l">Delivered today</div></div>
+      <div><div class="stat-n" style="color:#1a5c2a;" id="st-done">0</div><div class="stat-l" id="sl-3">Delivered today</div></div>
     </div>
 
     <div class="search-wrap">
@@ -185,6 +219,35 @@ button, .btn { touch-action: manipulation; cursor: pointer; font-family: inherit
     <div id="empty" class="empty" style="display:none;"></div>
   </div>
 </div>
+
+<!-- SIDEBAR -->
+<div id="sidebar-bd" onclick="closeSidebar()"></div>
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="logo-sm"><img src="logo.png" alt="" onerror="this.style.display='none'"></div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:15px;font-weight:800;">Santhom Stores</div>
+      <div id="sb-worker" style="font-size:11px;color:#6b7280;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+    </div>
+    <button class="icon-btn btn" onclick="closeSidebar()"><span class="material-symbols-outlined ms" style="font-size:20px;">close</span></button>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-lbl">Switch section</div>
+    <button class="sb-item btn active" id="sb-delivery" onclick="switchMode('delivery')">
+      <span class="material-symbols-outlined ms" style="font-size:24px;">local_shipping</span>
+      <span class="sb-txt">Delivery<span class="sb-note" id="sb-note-delivery"></span></span>
+      <span class="sb-count" id="sb-count-delivery"></span>
+    </button>
+    <button class="sb-item btn" id="sb-packing" onclick="switchMode('packing')">
+      <span class="material-symbols-outlined ms" style="font-size:24px;">package_2</span>
+      <span class="sb-txt">Packing<span class="sb-note" id="sb-note-packing"></span></span>
+      <span class="sb-count" id="sb-count-packing"></span>
+    </button>
+  </div>
+  <div class="sb-foot">
+    <button class="sb-out btn" onclick="closeSidebar();doLogout()"><span class="material-symbols-outlined ms" style="font-size:20px;">logout</span>Sign out</button>
+  </div>
+</aside>
 
 <!-- CUSTOMER SHEET -->
 <div id="sheet-bd" class="modal-bd" onclick="if(event.target===this)closeSheet()">
@@ -210,7 +273,7 @@ button, .btn { touch-action: manipulation; cursor: pointer; font-family: inherit
     <div id="cf-msg" style="font-size:13px;color:#6b7280;margin-bottom:18px;"></div>
     <div style="display:flex;gap:8px;">
       <button class="btn" onclick="confirmAnswer(false)" style="flex:1;padding:12px;background:#f3f4f6;color:#374151;border:none;border-radius:10px;font-size:13px;font-weight:700;">Cancel</button>
-      <button class="btn" onclick="confirmAnswer(true)" style="flex:1;padding:12px;background:#2d8a45;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;">Yes, delivered</button>
+      <button class="btn" id="cf-yes" onclick="confirmAnswer(true)" style="flex:1;padding:12px;background:#2d8a45;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;">Yes, delivered</button>
     </div>
   </div>
 </div>
@@ -255,6 +318,13 @@ let unsubA = null, unsubD = null;
 let tab = 'todo', openKey = null;
 let knownIds = null;
 let shownKeys = [];
+let mode = 'delivery';                       // 'delivery' | 'packing'
+try { if (localStorage.getItem('santhom-mode') === 'packing') mode = 'packing'; } catch (_) {}
+let modes = { delivery: true, packing: true }; // which sections the admin has switched on
+let packedDone = [];
+let unsubP = null, unsubModes = [], unsubMe = null;
+let deliveryFallback = false;
+let gModes = null, hModes = null;
 
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -269,7 +339,9 @@ onAuthStateChanged(auth, async user => {
     me = null; uid = '';
     if (unsubA) { unsubA(); unsubA = null; }
     if (unsubD) { unsubD(); unsubD = null; }
-    todo = []; done = []; knownIds = null; closeSheet();
+    if (unsubP) { unsubP(); unsubP = null; }
+    stopModes(); stopMe();
+    todo = []; done = []; packedDone = []; knownIds = null; closeSheet(); closeSidebar();
     $('login-screen').style.display = 'flex';
     $('app').classList.remove('visible');
     return;
@@ -284,8 +356,12 @@ onAuthStateChanged(auth, async user => {
     }
     me = d; uid = user.uid;
     $('worker-name').textContent = d.name + (d.hostelName ? ' \u00B7 ' + d.hostelName : '');
+    $('sb-worker').textContent = $('worker-name').textContent;
     $('login-screen').style.display = 'none';
     $('app').classList.add('visible');
+    applyModes(true);
+    subscribeMe();
+    subscribeModes();
     subscribe();
   } catch (e) {
     loginError('Could not verify your account (' + (e.code || e.message || 'error') + '). Try again.');
@@ -314,27 +390,38 @@ window.togglePw = function () {
 /* ---------- data ---------- */
 function norm(d) {
   const x = d.data();
-  return { id: d.id, ...x, dt: x.createdAt?.toDate?.() || new Date(0), dd: x.deliveredAt?.toDate?.() || null };
+  return { id: d.id, ...x, dt: x.createdAt?.toDate?.() || new Date(0), dd: x.deliveredAt?.toDate?.() || null, pd: x.packedAt?.toDate?.() || null };
 }
 const billLabel = o => o.billNo ? ('#' + (o.billSeries === 'meat' ? 'M-' : '') + o.billNo) : (o.orderId || o.id.slice(0, 8));
 const custKey = o => o.userId || (o.phone ? 'p' + String(o.phone).replace(/\D/g, '').slice(-10) : 'n' + String(o.name || '').trim().toLowerCase());
 
-// Only accepted orders (customer orders and POS bills), never orders the admin has hidden
+// Only orders for this worker's hostel. Per-section hide flags (hideFromDelivery / hideFromPacking)
+// are applied per mode in todoList().
 function eligible(o) {
-  if (o.hideFromDelivery === true) return false;
   if (me && me.hostelId && o.hostelId && o.hostelId !== me.hostelId) return false;
   return true;
 }
 
+// Orders visible in a mode's "to do" tab
+function todoList(m) {
+  m = m || mode;
+  return m === 'packing'
+    ? todo.filter(o => o.hideFromPacking !== true && o.packed !== true)
+    : (deliveryFallback ? [] : todo.filter(o => o.hideFromDelivery !== true));
+}
+function doneList(m) { return (m || mode) === 'packing' ? packedDone : (deliveryFallback ? [] : done); }
+const doneDate = o => mode === 'packing' ? o.pd : o.dd;
+
 function subscribe() {
-  if (unsubA) unsubA(); if (unsubD) unsubD();
+  if (unsubA) unsubA(); if (unsubD) unsubD(); if (unsubP) unsubP();
   knownIds = null;
   const qa = query(collection(db, 'orders'), where('status', 'in', ['Accepted', 'Preparing', 'Out for Delivery']));
   unsubA = onSnapshot(qa, snap => {
     todo = snap.docs.map(norm).filter(eligible);
-    const ids = new Set(todo.map(o => o.id));
+    const vis = todoList();
+    const ids = new Set(vis.map(o => o.id));
     if (knownIds) {
-      const fresh = todo.filter(o => !knownIds.has(o.id));
+      const fresh = vis.filter(o => !knownIds.has(o.id));
       if (fresh.length) {
         toast('New order: ' + (fresh[0].name || 'Customer') + (fresh.length > 1 ? ' +' + (fresh.length - 1) + ' more' : ''));
         if (navigator.vibrate) navigator.vibrate(120);
@@ -344,12 +431,53 @@ function subscribe() {
     render(); refreshSheet();
   }, e => showLoadError(e));
 
+  const today = () => new Date().toLocaleDateString('en-IN');
   const qd = query(collection(db, 'orders'), where('deliveredBy', '==', uid));
   unsubD = onSnapshot(qd, snap => {
-    const today = new Date().toLocaleDateString('en-IN');
-    done = snap.docs.map(norm).filter(o => o.status === 'Delivered' && o.dd && o.dd.toLocaleDateString('en-IN') === today);
+    done = snap.docs.map(norm).filter(o => o.status === 'Delivered' && o.dd && o.dd.toLocaleDateString('en-IN') === today());
     render(); refreshSheet();
   }, () => { /* delivered list is optional */ });
+
+  const qp = query(collection(db, 'orders'), where('packedBy', '==', uid));
+  unsubP = onSnapshot(qp, snap => {
+    packedDone = snap.docs.map(norm).filter(o => o.packed === true && o.pd && o.pd.toLocaleDateString('en-IN') === today());
+    render(); refreshSheet();
+  }, () => { /* packed list is optional */ });
+}
+
+/* ---------- which sections are switched on (set by admin) ---------- */
+// Branch override: hostels/{hostelId}.appModes ; default for everyone: settings/appModes
+function subscribeModes() {
+  stopModes();
+  unsubModes.push(onSnapshot(doc(db, 'settings', 'appModes'), s => { gModes = s.exists() ? s.data() : null; applyModes(); }, () => {}));
+  if (me && me.hostelId) {
+    unsubModes.push(onSnapshot(doc(db, 'hostels', me.hostelId), s => { hModes = s.exists() ? (s.data().appModes || null) : null; applyModes(); }, () => {}));
+  }
+}
+function stopModes() { unsubModes.forEach(f => { try { f(); } catch (_) {} }); unsubModes = []; gModes = null; hModes = null; }
+// Live copy of this worker's own record, so admin changes (packing access, show products) apply instantly
+function subscribeMe() {
+  stopMe();
+  unsubMe = onSnapshot(doc(db, 'workers', uid), s => { if (s.exists()) { me = s.data(); applyModes(); } }, () => {});
+}
+function stopMe() { if (unsubMe) { try { unsubMe(); } catch (_) {} unsubMe = null; } }
+
+// What this worker can open:
+//  - Packing needs: admin has Packing switched on AND this worker is selected for packing access
+//  - Delivery is on if the admin has it on; under "Packing only" it stays only for people NOT selected for packing (no products)
+function applyModes(silent) {
+  const m = hModes || gModes || {};
+  let adminD = m.deliveryEnabled !== false, adminP = m.packingEnabled !== false;
+  if (!adminD && !adminP) adminD = true;
+  const canPack = !!(me && me.packingAccess === true);
+  modes = { packing: adminP && canPack };
+  modes.delivery = adminD || !modes.packing;
+  // Packing-only + not selected for packing: they still get the Delivery screen, but with no products
+  deliveryFallback = !adminD;
+  if (!modes[mode]) {
+    setMode(modes.delivery ? 'delivery' : 'packing');
+    if (!silent) toast('Your app sections were updated by the admin');
+  } else { applyMode(); render(); refreshSheet(); }
 }
 
 function showLoadError(e) {
@@ -369,7 +497,7 @@ function group(list, desc) {
   arr.forEach(g => {
     g.bills.sort((a, b) => a.dt - b.dt);
     g.total = g.bills.reduce((s, o) => s + (o.total || 0), 0);
-    g.sortT = desc ? Math.max(...g.bills.map(o => o.dd ? o.dd.getTime() : 0)) : g.bills[0].dt.getTime();
+    g.sortT = desc ? Math.max(...g.bills.map(o => doneDate(o) ? doneDate(o).getTime() : 0)) : g.bills[0].dt.getTime();
   });
   arr.sort((a, b) => desc ? b.sortT - a.sortT : a.sortT - b.sortT);
   return arr;
@@ -381,6 +509,64 @@ function filtered(list) {
   return list.filter(g => (g.name || '').toLowerCase().includes(s) || (g.phone || '').includes(s) || g.bills.some(o => billLabel(o).toLowerCase().includes(s) || (o.orderId || '').toLowerCase().includes(s)));
 }
 
+/* ---------- modes ---------- */
+const MODES = {
+  delivery: {
+    name: 'Delivery', title: 'Santhom Delivery', verb: 'delivered',
+    todoTab: 'To Deliver', doneTab: 'Delivered Today',
+    stats: ['Customers', 'Bills to deliver', 'Delivered today'],
+    emptyTodo: ['local_shipping', 'Nothing to deliver right now', 'Customers appear here once the admin accepts their order'],
+    emptyDone: ['inventory_2', 'No deliveries marked today', ''],
+    btn: 'Mark as delivered', yes: 'Yes, delivered', btnIcon: 'task_alt'
+  },
+  packing: {
+    name: 'Packing', title: 'Santhom Packing', verb: 'packed',
+    todoTab: 'To Pack', doneTab: 'Packed Today',
+    stats: ['Customers', 'Bills to pack', 'Packed today'],
+    emptyTodo: ['package_2', 'Nothing to pack right now', 'Customers appear here once the admin accepts their order'],
+    emptyDone: ['inventory_2', 'No bills packed today', ''],
+    btn: 'Mark as packed', yes: 'Yes, packed', btnIcon: 'package_2'
+  }
+};
+
+function applyMode() {
+  const c = MODES[mode];
+  document.body.classList.toggle('mode-packing', mode === 'packing');
+  $('app-title').textContent = c.title;
+  document.title = 'Santhom Stores \u2013 ' + c.name;
+  $('tab-todo').textContent = c.todoTab; $('tab-done').textContent = c.doneTab;
+  $('tab-todo').classList.toggle('active', tab === 'todo');
+  $('tab-done').classList.toggle('active', tab === 'done');
+  ['sl-1', 'sl-2', 'sl-3'].forEach((id, i) => { $(id).textContent = c.stats[i]; });
+  $('cf-yes').textContent = c.yes;
+  const both = modes.delivery && modes.packing;
+  $('menu-btn').style.display = both ? '' : 'none';
+  if (!both) closeSidebar();
+  ['delivery', 'packing'].forEach(m => {
+    $('sb-' + m).classList.toggle('active', m === mode);
+    $('sb-' + m).classList.toggle('off', !modes[m]);
+    $('sb-note-' + m).textContent = modes[m] ? '' : 'Turned off by admin';
+  });
+}
+
+function setMode(m) {
+  mode = m;
+  try { localStorage.setItem('santhom-mode', m); } catch (_) {}
+  tab = 'todo';
+  $('search').value = '';
+  closeSheet();
+  knownIds = new Set(todoList().map(o => o.id));
+  applyMode(); render();
+  window.scrollTo(0, 0);
+}
+window.switchMode = function (m) {
+  if (!modes[m]) { toast('This section is turned off by the admin'); return; }
+  closeSidebar();
+  if (m !== mode) setMode(m);
+};
+window.openSidebar = function () { $('sidebar').classList.add('open'); $('sidebar-bd').classList.add('open'); };
+window.closeSidebar = function () { $('sidebar').classList.remove('open'); $('sidebar-bd').classList.remove('open'); };
+
 /* ---------- list ---------- */
 window.setTab = function (t) {
   tab = t;
@@ -390,17 +576,22 @@ window.setTab = function (t) {
 };
 
 window.render = function () {
-  const gt = group(todo, false), gd = group(done, true);
+  const c = MODES[mode];
+  const gt = group(todoList(), false), gd = group(doneList(), true);
   $('st-cust').textContent = gt.length;
-  $('st-bills').textContent = todo.length;
-  $('st-done').textContent = done.length;
+  $('st-bills').textContent = todoList().length;
+  $('st-done').textContent = doneList().length;
+  // sidebar counts (bills waiting in each section)
+  ['delivery', 'packing'].forEach(m => {
+    const n = todoList(m).length, el = $('sb-count-' + m);
+    el.textContent = n; el.style.display = n > 0 && modes[m] ? 'inline-flex' : 'none';
+  });
   const groups = filtered(tab === 'todo' ? gt : gd);
   const list = $('list'), em = $('empty');
   if (!groups.length) {
     list.innerHTML = ''; em.style.display = 'block';
-    em.innerHTML = tab === 'todo'
-      ? '<span class="material-symbols-outlined ms">local_shipping</span><b>Nothing to deliver right now</b><span class="t">Customers appear here once the admin accepts their order</span>'
-      : '<span class="material-symbols-outlined ms">inventory_2</span><b>No deliveries marked today</b>';
+    const e = (mode === 'delivery' && deliveryFallback) ? ['local_shipping', 'No deliveries', ''] : (tab === 'todo' ? c.emptyTodo : c.emptyDone);
+    em.innerHTML = '<span class="material-symbols-outlined ms">' + e[0] + '</span><b>' + e[1] + '</b>' + (e[2] ? '<span class="t">' + e[2] + '</span>' : '');
     return;
   }
   em.style.display = 'none';
@@ -414,8 +605,8 @@ window.render = function () {
         <div class="cust-sub">${esc(g.phone || 'No phone')}</div>
       </div>
       <div style="text-align:right;flex-shrink:0;">
-        <span class="badge ${tab === 'todo' ? 'b-blue' : 'b-green'}">${n} bill${n > 1 ? 's' : ''}</span>
-        <div style="font-size:13px;font-weight:800;color:#1a5c2a;margin-top:4px;">${inr(g.total)}</div>
+        <span class="badge ${tab === 'todo' ? (mode === 'packing' ? 'badge-packed' : 'b-blue') : 'b-green'}">${n} bill${n > 1 ? 's' : ''}</span>
+        <div style="font-size:13px;font-weight:800;color:${mode === 'packing' ? '#9a3412' : '#1a5c2a'};margin-top:4px;">${inr(g.total)}</div>
       </div>
       <span class="material-symbols-outlined ms" style="color:#d1d5db;font-size:20px;">chevron_right</span>
     </button>`;
@@ -424,7 +615,7 @@ window.render = function () {
 
 /* ---------- customer sheet ---------- */
 function currentGroup() {
-  const src = tab === 'todo' ? todo : done;
+  const src = tab === 'todo' ? todoList() : doneList();
   return group(src, tab === 'done').find(g => g.key === openKey) || null;
 }
 
@@ -448,6 +639,7 @@ function refreshSheet(fresh) {
   const g = currentGroup();
   if (!g) { closeSheet(); return; }
   const readOnly = tab === 'done';
+  const c = MODES[mode];
   $('sh-av').textContent = initials(g.name);
   $('sh-name').textContent = g.name;
   $('sh-phone').textContent = g.phone || 'No phone';
@@ -465,11 +657,13 @@ function refreshSheet(fresh) {
   const foot = $('sh-foot');
   if (!readOnly && multi) {
     foot.style.display = 'block';
-    foot.innerHTML = `<button class="btn-main dark btn" onclick="markDelivered([${g.bills.map(o => "'" + o.id + "'").join(',')}])"><span class="material-symbols-outlined ms" style="font-size:20px;">done_all</span>Mark all ${g.bills.length} bills delivered</button>`;
+    foot.innerHTML = `<button class="btn-main dark btn" onclick="markDone([${g.bills.map(o => "'" + o.id + "'").join(',')}])"><span class="material-symbols-outlined ms" style="font-size:20px;">done_all</span>Mark all ${g.bills.length} bills ${c.verb}</button>`;
   } else { foot.style.display = 'none'; foot.innerHTML = ''; }
 }
 
 function billHtml(o, multi, readOnly, open) {
+  const c = MODES[mode];
+  const showItems = mode === 'packing' || (me && me.showProductsInDelivery === true && !deliveryFallback);
   const items = (o.items || []).map(i => `
     <div class="it">
       <div class="ph"><span class="material-symbols-outlined ms" style="font-size:22px;">inventory_2</span>${i.imageUrl ? `<img src="${esc(i.imageUrl)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
@@ -482,32 +676,32 @@ function billHtml(o, multi, readOnly, open) {
     </div>`).join('');
   const meat = o.meatPreorder && (o.items || []).length && (o.items || []).every(i => i.meat);
   const cod = /cod|cash/i.test(o.payment || '') && o.paymentStatus !== 'Paid';
+  const packedBadge = mode === 'delivery' && o.packed === true ? ' <span class="badge badge-packed" style="font-size:9px;margin-left:4px;">PACKED</span>' : '';
   return `<div class="bill ${open ? 'open' : ''} ${multi ? '' : 'solo'}" data-id="${o.id}">
     <button class="bill-h btn" ${multi ? `onclick="this.parentElement.classList.toggle('open')"` : ''}>
       <div>
-        <div class="bill-no">Bill ${esc(billLabel(o))}${meat ? ' <span class="badge b-red" style="font-size:9px;margin-left:4px;">MEAT</span>' : ''}</div>
+        <div class="bill-no">Bill ${esc(billLabel(o))}${meat ? ' <span class="badge b-red" style="font-size:9px;margin-left:4px;">MEAT</span>' : ''}${packedBadge}</div>
         <div class="bill-meta">${esc(fmtDate(o.dt))} \u00B7 ${(o.items || []).length} item(s)</div>
       </div>
       <div class="bill-total">${inr(o.total)}</div>
       <span class="material-symbols-outlined ms chev">expand_more</span>
     </button>
     <div class="bill-b">
-      <div class="it-h"><span></span><span>Product</span><span>Qty</span><span>Price</span></div>
-      ${items}
+      ${showItems ? `<div class="it-h"><span></span><span>Product</span><span>Qty</span><span>Price</span></div>${items}` : ''}
       ${o.discountAmount > 0 ? `<div class="row"><span>Discount${o.promoUsed ? ' (' + esc(o.promoUsed) + ')' : ''}</span><span style="color:#16a34a;font-weight:700;">-${inr(o.discountAmount)}</span></div>` : ''}
-      <div class="row tot"><span>Total</span><span style="color:#1a5c2a;">${inr(o.total)}</span></div>
+      <div class="row tot"><span>Total</span><span style="color:${mode === 'packing' ? '#9a3412' : '#1a5c2a'};">${inr(o.total)}</span></div>
       <div class="row"><span>Payment</span><span style="font-weight:700;">${esc(o.payment || '-')}${o.paymentStatus ? ' \u00B7 ' + esc(o.paymentStatus) : ''}</span></div>
       ${o.pickupLocation && !/walk-in/i.test(o.pickupLocation) ? `<div class="row"><span>Location</span><span style="font-weight:700;">${esc(o.pickupLocation)}</span></div>` : ''}
-      ${!readOnly && cod ? `<div class="cash"><span class="material-symbols-outlined ms" style="font-size:18px;">payments</span>Collect ${inr(o.total)} from customer</div>` : ''}
+      ${mode === 'delivery' && !readOnly && cod ? `<div class="cash"><span class="material-symbols-outlined ms" style="font-size:18px;">payments</span>Collect ${inr(o.total)} from customer</div>` : ''}
       ${o.notes ? `<div class="note"><b>Note:</b> ${esc(o.notes)}</div>` : ''}
       ${readOnly
-        ? `<div class="done-line"><span class="material-symbols-outlined ms" style="font-size:18px;">task_alt</span>Delivered ${esc(fmtDate(o.dd))}</div>`
-        : `<button class="btn-main btn" onclick="markDelivered(['${o.id}'])"><span class="material-symbols-outlined ms" style="font-size:20px;">task_alt</span>Mark as delivered</button>`}
+        ? `<div class="done-line"><span class="material-symbols-outlined ms" style="font-size:18px;">task_alt</span>${mode === 'packing' ? 'Packed' : 'Delivered'} ${esc(fmtDate(doneDate(o)))}</div>`
+        : `<button class="btn-main btn" onclick="markDone(['${o.id}'])"><span class="material-symbols-outlined ms" style="font-size:20px;">${c.btnIcon}</span>${c.btn}</button>`}
     </div>
   </div>`;
 }
 
-/* ---------- mark delivered ---------- */
+/* ---------- mark delivered / packed ---------- */
 let cfResolve = null;
 function askConfirm(title, msg) {
   $('cf-title').textContent = title; $('cf-msg').textContent = msg;
@@ -516,28 +710,26 @@ function askConfirm(title, msg) {
 }
 window.confirmAnswer = function (v) { $('confirm-bd').classList.remove('open'); if (cfResolve) { cfResolve(v); cfResolve = null; } };
 
-window.markDelivered = async function (ids) {
+window.markDone = async function (ids) {
+  const c = MODES[mode];
   const g = currentGroup();
   const n = ids.length;
   const ok = await askConfirm(
-    n > 1 ? 'Deliver all ' + n + ' bills?' : 'Mark as delivered?',
-    (g ? g.name : 'Customer') + (n > 1 ? ' \u2013 ' + n + ' bills will be marked delivered.' : ' \u2013 this bill will be marked delivered.')
+    n > 1 ? (mode === 'packing' ? 'Pack all ' : 'Deliver all ') + n + ' bills?' : 'Mark as ' + c.verb + '?',
+    (g ? g.name : 'Customer') + (n > 1 ? ' \u2013 ' + n + ' bills will be marked ' + c.verb + '.' : ' \u2013 this bill will be marked ' + c.verb + '.')
   );
   if (!ok) return;
   document.querySelectorAll('#sh-body .btn-main, #sh-foot .btn-main').forEach(b => { b.disabled = true; });
   try {
     const batch = writeBatch(db);
-    ids.forEach(id => batch.update(doc(db, 'orders', id), {
-      status: 'Delivered',
-      deliveredAt: serverTimestamp(),
-      deliveredBy: uid,
-      deliveredByName: me?.name || ''
-    }));
+    ids.forEach(id => batch.update(doc(db, 'orders', id), mode === 'packing'
+      ? { packed: true, packedAt: serverTimestamp(), packedBy: uid, packedByName: me?.name || '' }
+      : { status: 'Delivered', deliveredAt: serverTimestamp(), deliveredBy: uid, deliveredByName: me?.name || '' }));
     await batch.commit();
-    toast(n > 1 ? n + ' bills marked delivered' : 'Marked as delivered');
+    toast(n > 1 ? n + ' bills marked ' + c.verb : 'Marked as ' + c.verb);
   } catch (e) {
     document.querySelectorAll('#sh-body .btn-main, #sh-foot .btn-main').forEach(b => { b.disabled = false; });
-    toast(e.code === 'permission-denied' ? 'Not allowed. Ask admin to update Firestore rules for delivery login' : 'Error: ' + (e.message || e.code || 'unknown'));
+    toast(e.code === 'permission-denied' ? 'Not allowed. Ask admin to update Firestore rules for this login' : 'Error: ' + (e.message || e.code || 'unknown'));
   }
 };
 

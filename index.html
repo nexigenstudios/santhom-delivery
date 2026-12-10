@@ -202,7 +202,7 @@ body.mode-packing .done-line { background: #fff7ed; border-color: #fed7aa; color
       <i></i>
       <div><div class="stat-n" style="color:#2563eb;" id="st-bills">0</div><div class="stat-l" id="sl-2">Bills to deliver</div></div>
       <i></i>
-      <div><div class="stat-n" style="color:#1a5c2a;" id="st-done">0</div><div class="stat-l" id="sl-3">Delivered today</div></div>
+      <div><div class="stat-n" style="color:#1a5c2a;" id="st-done">0</div><div class="stat-l" id="sl-3">Completed today</div></div>
     </div>
 
     <div class="search-wrap">
@@ -212,7 +212,7 @@ body.mode-packing .done-line { background: #fff7ed; border-color: #fed7aa; color
 
     <div class="tabs">
       <button class="tab-btn active" id="tab-todo" onclick="setTab('todo')">To Deliver</button>
-      <button class="tab-btn" id="tab-done" onclick="setTab('done')">Delivered Today</button>
+      <button class="tab-btn" id="tab-done" onclick="setTab('done')">Completed Today</button>
     </div>
 
     <div id="list"></div>
@@ -273,7 +273,7 @@ body.mode-packing .done-line { background: #fff7ed; border-color: #fed7aa; color
     <div id="cf-msg" style="font-size:13px;color:#6b7280;margin-bottom:18px;"></div>
     <div style="display:flex;gap:8px;">
       <button class="btn" onclick="confirmAnswer(false)" style="flex:1;padding:12px;background:#f3f4f6;color:#374151;border:none;border-radius:10px;font-size:13px;font-weight:700;">Cancel</button>
-      <button class="btn" id="cf-yes" onclick="confirmAnswer(true)" style="flex:1;padding:12px;background:#2d8a45;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;">Yes, delivered</button>
+      <button class="btn" id="cf-yes" onclick="confirmAnswer(true)" style="flex:1;padding:12px;background:#2d8a45;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;">Yes, completed</button>
     </div>
   </div>
 </div>
@@ -464,7 +464,7 @@ function stopMe() { if (unsubMe) { try { unsubMe(); } catch (_) {} unsubMe = nul
 
 // What this worker can open:
 //  - Packing needs: admin has Packing switched on AND this worker is selected for packing access
-//  - Delivery is on if the admin has it on; under "Packing only" it stays only for people NOT selected for packing (no products)
+//  - Delivery is on if the admin has it on; under "Packing only" it stays only for people NOT selected for packing (nothing listed)
 function applyModes(silent) {
   const m = hModes || gModes || {};
   let adminD = m.deliveryEnabled !== false, adminP = m.packingEnabled !== false;
@@ -512,12 +512,12 @@ function filtered(list) {
 /* ---------- modes ---------- */
 const MODES = {
   delivery: {
-    name: 'Delivery', title: 'Santhom Delivery', verb: 'delivered',
-    todoTab: 'To Deliver', doneTab: 'Delivered Today',
-    stats: ['Customers', 'Bills to deliver', 'Delivered today'],
+    name: 'Delivery', title: 'Santhom Delivery', verb: 'completed',
+    todoTab: 'To Deliver', doneTab: 'Completed Today',
+    stats: ['Customers', 'Bills to deliver', 'Completed today'],
     emptyTodo: ['local_shipping', 'Nothing to deliver right now', 'Customers appear here once the admin accepts their order'],
-    emptyDone: ['inventory_2', 'No deliveries marked today', ''],
-    btn: 'Mark as delivered', yes: 'Yes, delivered', btnIcon: 'task_alt'
+    emptyDone: ['inventory_2', 'No deliveries completed today', ''],
+    btn: 'Mark as completed', yes: 'Yes, completed', btnIcon: 'task_alt'
   },
   packing: {
     name: 'Packing', title: 'Santhom Packing', verb: 'packed',
@@ -590,7 +590,7 @@ window.render = function () {
   const list = $('list'), em = $('empty');
   if (!groups.length) {
     list.innerHTML = ''; em.style.display = 'block';
-    const e = (mode === 'delivery' && deliveryFallback) ? ['local_shipping', 'No deliveries', ''] : (tab === 'todo' ? c.emptyTodo : c.emptyDone);
+    const e = tab === 'todo' ? c.emptyTodo : c.emptyDone;
     em.innerHTML = '<span class="material-symbols-outlined ms">' + e[0] + '</span><b>' + e[1] + '</b>' + (e[2] ? '<span class="t">' + e[2] + '</span>' : '');
     return;
   }
@@ -663,7 +663,6 @@ function refreshSheet(fresh) {
 
 function billHtml(o, multi, readOnly, open) {
   const c = MODES[mode];
-  const showItems = mode === 'packing' || (me && me.showProductsInDelivery === true && !deliveryFallback);
   const items = (o.items || []).map(i => `
     <div class="it">
       <div class="ph"><span class="material-symbols-outlined ms" style="font-size:22px;">inventory_2</span>${i.imageUrl ? `<img src="${esc(i.imageUrl)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
@@ -687,7 +686,7 @@ function billHtml(o, multi, readOnly, open) {
       <span class="material-symbols-outlined ms chev">expand_more</span>
     </button>
     <div class="bill-b">
-      ${showItems ? `<div class="it-h"><span></span><span>Product</span><span>Qty</span><span>Price</span></div>${items}` : ''}
+      <div class="it-h"><span></span><span>Product</span><span>Qty</span><span>Price</span></div>${items}
       ${o.discountAmount > 0 ? `<div class="row"><span>Discount${o.promoUsed ? ' (' + esc(o.promoUsed) + ')' : ''}</span><span style="color:#16a34a;font-weight:700;">-${inr(o.discountAmount)}</span></div>` : ''}
       <div class="row tot"><span>Total</span><span style="color:${mode === 'packing' ? '#9a3412' : '#1a5c2a'};">${inr(o.total)}</span></div>
       <div class="row"><span>Payment</span><span style="font-weight:700;">${esc(o.payment || '-')}${o.paymentStatus ? ' \u00B7 ' + esc(o.paymentStatus) : ''}</span></div>
@@ -695,7 +694,7 @@ function billHtml(o, multi, readOnly, open) {
       ${mode === 'delivery' && !readOnly && cod ? `<div class="cash"><span class="material-symbols-outlined ms" style="font-size:18px;">payments</span>Collect ${inr(o.total)} from customer</div>` : ''}
       ${o.notes ? `<div class="note"><b>Note:</b> ${esc(o.notes)}</div>` : ''}
       ${readOnly
-        ? `<div class="done-line"><span class="material-symbols-outlined ms" style="font-size:18px;">task_alt</span>${mode === 'packing' ? 'Packed' : 'Delivered'} ${esc(fmtDate(doneDate(o)))}</div>`
+        ? `<div class="done-line"><span class="material-symbols-outlined ms" style="font-size:18px;">task_alt</span>${mode === 'packing' ? 'Packed' : 'Completed'} ${esc(fmtDate(doneDate(o)))}</div>`
         : `<button class="btn-main btn" onclick="markDone(['${o.id}'])"><span class="material-symbols-outlined ms" style="font-size:20px;">${c.btnIcon}</span>${c.btn}</button>`}
     </div>
   </div>`;
@@ -715,7 +714,7 @@ window.markDone = async function (ids) {
   const g = currentGroup();
   const n = ids.length;
   const ok = await askConfirm(
-    n > 1 ? (mode === 'packing' ? 'Pack all ' : 'Deliver all ') + n + ' bills?' : 'Mark as ' + c.verb + '?',
+    n > 1 ? (mode === 'packing' ? 'Pack all ' : 'Complete all ') + n + ' bills?' : 'Mark as ' + c.verb + '?',
     (g ? g.name : 'Customer') + (n > 1 ? ' \u2013 ' + n + ' bills will be marked ' + c.verb + '.' : ' \u2013 this bill will be marked ' + c.verb + '.')
   );
   if (!ok) return;

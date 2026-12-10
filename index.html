@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a5c2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Santhom Delivery">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<title>Santhom Stores – Delivery</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+* { font-family: 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
+.ms { font-family: 'Material Symbols Outlined' !important; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; font-variation-settings: 'FILL' 0, 'wght' 500; vertical-align: middle; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; }
+html, body { max-width: 100%; -webkit-text-size-adjust: 100%; }
+body { background: #f3f4f6; color: #111827; overflow-x: hidden; }
+* { -webkit-tap-highlight-color: transparent; }
+button, .btn { touch-action: manipulation; cursor: pointer; font-family: inherit; transition: all .15s; }
+.btn:active { transform: scale(0.96); }
+
+/* ---------- login ---------- */
+#login-screen { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; background: #f3f4f6; padding: 16px; padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; }
+#login-card { background: #fff; box-shadow: 0 8px 40px rgba(0,0,0,0.12); border: 1px solid #e5e7eb; border-radius: 22px; padding: 32px 28px; width: 100%; max-width: 380px; }
+.logo-box { width: 64px; height: 64px; background: #fff; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; padding: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); }
+.logo-box img { width: 100%; height: 100%; object-fit: contain; }
+.logo-sm { width: 38px; height: 38px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 4px; }
+.logo-sm img { width: 100%; height: 100%; object-fit: contain; }
+.input-f { width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; font-size: 16px; outline: none; transition: border-color .2s; font-family: inherit; color: #111827; }
+.input-f:focus { border-color: #2d8a45; background: #fff; }
+
+/* ---------- app shell ---------- */
+#app { display: none; min-height: 100vh; min-height: 100dvh; flex-direction: column; }
+#app.visible { display: flex; }
+#topbar { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #e5e7eb; padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; }
+.icon-btn { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; background: #f3f4f6; border: none; border-radius: 10px; color: #4b5563; flex-shrink: 0; }
+#main { flex: 1; width: 100%; max-width: 680px; margin: 0 auto; padding: 14px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+
+.stat-card { background: #fff; border-radius: 14px; padding: 14px 8px; border: 1px solid #e5e7eb; display: flex; margin-bottom: 14px; }
+.stat-card > div { flex: 1; text-align: center; }
+.stat-card > i { width: 1px; background: #e5e7eb; }
+.stat-n { font-size: 24px; font-weight: 800; }
+.stat-l { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-wrap .ms { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: 20px; }
+.search-wrap input { padding-left: 40px; }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.tab-btn { flex: 1; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; border: none; background: #e5e7eb; color: #6b7280; }
+.tab-btn.active { background: #2d8a45; color: #fff; }
+
+/* ---------- customer cards ---------- */
+.cust { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 13px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+.cust:active { background: #f9fafb; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; background: #e2f0e6; color: #1a5c2a; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+.cust-name { font-size: 15px; font-weight: 700; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cust-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
+.badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.b-green { background: #dcfce7; color: #15803d; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-amber { background: #fef3c7; color: #92400e; }
+.b-red { background: #fee2e2; color: #b91c1c; }
+.empty { text-align: center; padding: 56px 20px; color: #9ca3af; }
+.empty .ms { font-size: 48px; display: block; margin-bottom: 8px; color: #d1d5db; }
+.empty b { display: block; font-size: 15px; color: #6b7280; }
+.empty span.t { font-size: 12px; display: block; margin-top: 4px; }
+
+/* ---------- sheet (modal) ---------- */
+.modal-bd { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+.modal-bd.open { display: flex; }
+.sheet { background: #fff; width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column; animation: up .22s ease; }
+@keyframes up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (min-width: 700px) { .modal-bd { align-items: center; padding: 16px; } .sheet { border-radius: 18px; } }
+.sheet-head { padding: 14px 16px; border-bottom: 1px solid #f3f4f6; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.sheet-body { overflow-y: auto; padding: 14px 16px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.sheet-foot { padding: 12px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #f3f4f6; flex-shrink: 0; }
+.call { display: inline-flex; align-items: center; gap: 4px; background: #dbeafe; color: #1e40af; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; text-decoration: none; margin-top: 4px; }
+.lbl { display: block; font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+
+/* ---------- bills ---------- */
+.bill { border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+.bill-h { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px; background: #f9fafb; border: none; text-align: left; }
+.bill-no { font-family: monospace; font-weight: 800; font-size: 14px; color: #1a5c2a; }
+.bill-meta { font-size: 11px; color: #9ca3af; margin-top: 1px; }
+.bill-total { margin-left: auto; font-weight: 800; font-size: 14px; color: #1a5c2a; white-space: nowrap; }
+.chev { color: #9ca3af; transition: transform .2s; font-size: 20px; }
+.bill-b { display: none; padding: 4px 12px 12px; }
+.bill.open .bill-b { display: block; }
+.bill.open .chev { transform: rotate(180deg); }
+.bill.solo .bill-h { cursor: default; }
+.bill.solo .chev { display: none; }
+.it { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f3f4f6; }
+.ph { width: 46px; height: 46px; border-radius: 8px; background: #f3f4f6; color: #9ca3af; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; flex-shrink: 0; }
+.ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.it-name { font-size: 13px; font-weight: 600; }
+.it-sub { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+.it-amt { margin-left: auto; font-weight: 700; color: #2d8a45; font-size: 13px; white-space: nowrap; }
+.tag { font-size: 10px; background: #ecfdf5; color: #166534; border-radius: 4px; padding: 1px 5px; font-weight: 700; }
+.row { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; color: #4b5563; }
+.row.tot { font-size: 15px; font-weight: 800; color: #111827; border-top: 2px solid #f3f4f6; margin-top: 4px; padding-top: 9px; }
+.note { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 10px; padding: 8px 10px; font-size: 12px; margin-top: 8px; }
+.cash { background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+.btn-main { width: 100%; padding: 13px; background: #2d8a45; color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }
+.btn-main:disabled { opacity: .6; }
+.btn-main.dark { background: #1a5c2a; margin-top: 0; }
+.btn-ghost { width: 100%; padding: 12px; background: #f3f4f6; color: #374151; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 8px; }
+.done-line { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 8px 10px; margin-top: 12px; }
+
+/* ---------- confirm + toast ---------- */
+#confirm-bd { z-index: 300; align-items: center; padding: 16px; }
+.cbox { background: #fff; border-radius: 18px; width: 100%; max-width: 340px; padding: 22px; text-align: center; animation: up .18s ease; }
+#toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(8px); background: #111827; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 999; opacity: 0; transition: all .3s; border-left: 3px solid #2d8a45; max-width: 92vw; pointer-events: none; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#err-box { font-family: monospace; font-size: 11px; background: #fef2f2; color: #7f1d1d; border-radius: 8px; padding: 8px 10px; margin-top: 8px; display: inline-block; }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div id="login-card">
+    <div style="text-align:center;margin-bottom:26px;">
+      <div class="logo-box"><img src="logo.png" alt="Santhom Stores" onerror="this.style.display='none'"></div>
+      <h1 style="font-size:22px;font-weight:800;margin-bottom:4px;">Santhom Delivery</h1>
+      <p style="color:#6b7280;font-size:13px;">Thomasleeha Pally Church Store</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <input id="login-email" type="email" placeholder="Delivery login email" class="input-f" autocomplete="username" autocapitalize="none" onkeydown="if(event.key==='Enter')doLogin()">
+      <div style="position:relative;">
+        <input id="login-pw" type="password" placeholder="Password" class="input-f" style="padding-right:42px;" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <button type="button" onclick="togglePw()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;padding:4px;"><span class="material-symbols-outlined ms" id="pw-eye" style="color:#6b7280;font-size:20px;">visibility</span></button>
+      </div>
+      <p id="login-err" style="color:#dc2626;font-size:12px;font-weight:600;display:none;"></p>
+      <button id="login-btn" onclick="doLogin()" class="btn" style="background:#2d8a45;color:#fff;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;">Sign In</button>
+    </div>
+    <p style="text-align:center;color:#6b7280;font-size:11px;margin-top:16px;">Login is created by the store admin under Workers</p>
+    <button id="install-login" class="btn" onclick="installApp()" style="display:none;width:100%;margin-top:14px;padding:11px;background:#e2f0e6;color:#1a5c2a;border:none;border-radius:10px;font-size:13px;font-weight:700;align-items:center;justify-content:center;gap:6px;"><span class="material-symbols-outlined ms" style="font-size:18px;">download</span>Install App</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="topbar">
+    <div class="logo-sm"><img src="logo.png" alt="" onerror="this.style.display='none'"></div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:15px;font-weight:800;">Santhom Delivery</div>
+      <div id="worker-name" style="font-size:11px;color:#6b7280;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+    </div>
+    <button id="install-top" class="icon-btn btn" onclick="installApp()" title="Install app" style="display:none;"><span class="material-symbols-outlined ms" style="font-size:20px;">download</span></button>
+    <button class="icon-btn btn" onclick="doLogout()" title="Sign out"><span class="material-symbols-outlined ms" style="font-size:20px;">logout</span></button>
+  </div>
+
+  <div id="main">
+    <div class="stat-card">
+      <div><div class="stat-n" style="color:#2d8a45;" id="st-cust">0</div><div class="stat-l">Customers</div></div>
+      <i></i>
+      <div><div class="stat-n" style="color:#2563eb;" id="st-bills">0</div><div class="stat-l">Bills to deliver</div></div>
+      <i></i>
+      <div><div class="stat-n" style="color:#1a5c2a;" id="st-done">0</div><div class="stat-l">Delivered today</div></div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="material-symbols-outlined ms">search</span>
+      <input id="search" class="input-f" placeholder="Search name, phone or bill no" oninput="render()">
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-todo" onclick="setTab('todo')">To Deliver</button>
+      <button class="tab-btn" id="tab-done" onclick="setTab('done')">Delivered Today</button>
+    </div>
+
+    <div id="list"></div>
+    <div id="empty" class="empty" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- CUSTOMER SHEET -->
+<div id="sheet-bd" class="modal-bd" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="avatar" id="sh-av"></div>
+      <div style="flex:1;min-width:0;">
+        <div id="sh-name" style="font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        <a id="sh-call" class="call" href="#"><span class="material-symbols-outlined ms" style="font-size:15px;">call</span><span id="sh-phone"></span></a>
+      </div>
+      <button class="icon-btn btn" onclick="closeSheet()"><span class="material-symbols-outlined ms" style="font-size:20px;">close</span></button>
+    </div>
+    <div class="sheet-body" id="sh-body"></div>
+    <div class="sheet-foot" id="sh-foot" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="confirm-bd" class="modal-bd">
+  <div class="cbox">
+    <div style="width:52px;height:52px;border-radius:50%;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><span class="material-symbols-outlined ms" style="font-size:28px;">task_alt</span></div>
+    <div id="cf-title" style="font-size:16px;font-weight:800;margin-bottom:6px;"></div>
+    <div id="cf-msg" style="font-size:13px;color:#6b7280;margin-bottom:18px;"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" onclick="confirmAnswer(false)" style="flex:1;padding:12px;background:#f3f4f6;color:#374151;border:none;border-radius:10px;font-size:13px;font-weight:700;">Cancel</button>
+      <button class="btn" onclick="confirmAnswer(true)" style="flex:1;padding:12px;background:#2d8a45;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;">Yes, delivered</button>
+    </div>
+  </div>
+</div>
+
+<!-- IOS INSTALL HINT -->
+<div id="ios-bd" class="modal-bd" style="align-items:center;padding:16px;z-index:300;" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="cbox">
+    <div style="font-size:16px;font-weight:800;margin-bottom:8px;">Install on iPhone</div>
+    <div style="font-size:13px;color:#4b5563;line-height:1.5;margin-bottom:16px;">Open this page in Safari, tap the Share button, then choose <b>Add to Home Screen</b>.</div>
+    <button class="btn" onclick="document.getElementById('ios-bd').classList.remove('open')" style="width:100%;padding:12px;background:#2d8a45;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;">Got it</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeFirestore, collection, doc, getDoc, onSnapshot, query, where, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// Same Firebase project as the Santhom Stores admin app
+const firebaseConfig = {
+  apiKey: "AIzaSyAGHeGsr0eX730MHycJEIh0sqGhOpBJqeU",
+  authDomain: "pally-6520e.firebaseapp.com",
+  projectId: "pally-6520e",
+  storageBucket: "pally-6520e.firebasestorage.app",
+  messagingSenderId: "136980887340",
+  appId: "1:136980887340:web:ac1bbdc91caccd42839e89",
+  measurementId: "G-X03BTZZDQJ"
+};
+const app = initializeApp(firebaseConfig, 'santhom-delivery');
+const auth = getAuth(app);
+const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inr = n => '\u20B9' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const initials = n => (String(n || '?').trim().split(/\s+/).map(x => x[0]).join('').toUpperCase().substring(0, 2)) || '?';
+const fmtDate = d => d && d.getTime() ? d.toLocaleDateString('en-IN') + ' ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
+
+let me = null, uid = '';
+let todo = [], done = [];
+let unsubA = null, unsubD = null;
+let tab = 'todo', openKey = null;
+let knownIds = null;
+let shownKeys = [];
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ---------- auth ---------- */
+function loginError(msg) { const e = $('login-err'); e.textContent = msg; e.style.display = 'block'; }
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    me = null; uid = '';
+    if (unsubA) { unsubA(); unsubA = null; }
+    if (unsubD) { unsubD(); unsubD = null; }
+    todo = []; done = []; knownIds = null; closeSheet();
+    $('login-screen').style.display = 'flex';
+    $('app').classList.remove('visible');
+    return;
+  }
+  try {
+    const snap = await getDoc(doc(db, 'workers', user.uid));
+    const d = snap.exists() ? snap.data() : null;
+    if (!d || !['Delivery Partner', 'Delivery'].includes(d.role) || d.status !== 'Active') {
+      loginError('This account is not an active Delivery Partner login. Ask the admin to check Workers.');
+      await signOut(auth);
+      return;
+    }
+    me = d; uid = user.uid;
+    $('worker-name').textContent = d.name + (d.hostelName ? ' \u00B7 ' + d.hostelName : '');
+    $('login-screen').style.display = 'none';
+    $('app').classList.add('visible');
+    subscribe();
+  } catch (e) {
+    loginError('Could not verify your account (' + (e.code || e.message || 'error') + '). Try again.');
+    try { await signOut(auth); } catch (_) {}
+  }
+});
+
+window.doLogin = async function () {
+  const email = $('login-email').value.trim(), pw = $('login-pw').value;
+  $('login-err').style.display = 'none';
+  if (!email || !pw) { loginError('Enter email and password'); return; }
+  const btn = $('login-btn'); btn.textContent = 'Signing in...'; btn.disabled = true;
+  try { await signInWithEmailAndPassword(auth, email, pw); }
+  catch (e) {
+    const m = { 'auth/invalid-credential': 'Invalid email or password', 'auth/user-not-found': 'No account found', 'auth/wrong-password': 'Incorrect password', 'auth/too-many-requests': 'Too many attempts, try later', 'auth/invalid-email': 'Invalid email address', 'auth/network-request-failed': 'No internet connection' };
+    loginError(m[e.code] || ('Sign-in failed: ' + (e.code || e.message)));
+  }
+  btn.textContent = 'Sign In'; btn.disabled = false;
+};
+window.doLogout = async function () { await signOut(auth); toast('Signed out'); };
+window.togglePw = function () {
+  const i = $('login-pw'), e = $('pw-eye');
+  if (i.type === 'password') { i.type = 'text'; e.textContent = 'visibility_off'; } else { i.type = 'password'; e.textContent = 'visibility'; }
+};
+
+/* ---------- data ---------- */
+function norm(d) {
+  const x = d.data();
+  return { id: d.id, ...x, dt: x.createdAt?.toDate?.() || new Date(0), dd: x.deliveredAt?.toDate?.() || null };
+}
+const billLabel = o => o.billNo ? ('#' + (o.billSeries === 'meat' ? 'M-' : '') + o.billNo) : (o.orderId || o.id.slice(0, 8));
+const custKey = o => o.userId || (o.phone ? 'p' + String(o.phone).replace(/\D/g, '').slice(-10) : 'n' + String(o.name || '').trim().toLowerCase());
+
+// Only accepted orders, never walk-in bills, never orders the admin has hidden
+function eligible(o) {
+  if (o.source === 'billing') return false;
+  if (o.hideFromDelivery === true) return false;
+  if (me && me.hostelId && o.hostelId && o.hostelId !== me.hostelId) return false;
+  return true;
+}
+
+function subscribe() {
+  if (unsubA) unsubA(); if (unsubD) unsubD();
+  knownIds = null;
+  const qa = query(collection(db, 'orders'), where('status', 'in', ['Accepted', 'Preparing', 'Out for Delivery']));
+  unsubA = onSnapshot(qa, snap => {
+    todo = snap.docs.map(norm).filter(eligible);
+    const ids = new Set(todo.map(o => o.id));
+    if (knownIds) {
+      const fresh = todo.filter(o => !knownIds.has(o.id));
+      if (fresh.length) {
+        toast('New order: ' + (fresh[0].name || 'Customer') + (fresh.length > 1 ? ' +' + (fresh.length - 1) + ' more' : ''));
+        if (navigator.vibrate) navigator.vibrate(120);
+      }
+    }
+    knownIds = ids;
+    render(); refreshSheet();
+  }, e => showLoadError(e));
+
+  const qd = query(collection(db, 'orders'), where('deliveredBy', '==', uid));
+  unsubD = onSnapshot(qd, snap => {
+    const today = new Date().toLocaleDateString('en-IN');
+    done = snap.docs.map(norm).filter(o => o.dd && o.dd.toLocaleDateString('en-IN') === today);
+    render(); refreshSheet();
+  }, () => { /* delivered list is optional */ });
+}
+
+function showLoadError(e) {
+  const em = $('empty'); $('list').innerHTML = '';
+  em.style.display = 'block';
+  em.innerHTML = '<span class="material-symbols-outlined ms" style="color:#dc2626;">error</span><b style="color:#b91c1c;">Could not load orders</b><div id="err-box">' + esc(e.code || e.message || 'unknown error') + '</div><span class="t">Show this error to your admin</span>';
+}
+
+function group(list, desc) {
+  const m = new Map();
+  list.forEach(o => {
+    const k = custKey(o);
+    if (!m.has(k)) m.set(k, { key: k, name: o.name || 'Customer', phone: o.phone || '', bills: [] });
+    m.get(k).bills.push(o);
+  });
+  const arr = [...m.values()];
+  arr.forEach(g => {
+    g.bills.sort((a, b) => a.dt - b.dt);
+    g.total = g.bills.reduce((s, o) => s + (o.total || 0), 0);
+    g.sortT = desc ? Math.max(...g.bills.map(o => o.dd ? o.dd.getTime() : 0)) : g.bills[0].dt.getTime();
+  });
+  arr.sort((a, b) => desc ? b.sortT - a.sortT : a.sortT - b.sortT);
+  return arr;
+}
+
+function filtered(list) {
+  const s = ($('search').value || '').trim().toLowerCase();
+  if (!s) return list;
+  return list.filter(g => (g.name || '').toLowerCase().includes(s) || (g.phone || '').includes(s) || g.bills.some(o => billLabel(o).toLowerCase().includes(s) || (o.orderId || '').toLowerCase().includes(s)));
+}
+
+/* ---------- list ---------- */
+window.setTab = function (t) {
+  tab = t;
+  $('tab-todo').classList.toggle('active', t === 'todo');
+  $('tab-done').classList.toggle('active', t === 'done');
+  render();
+};
+
+window.render = function () {
+  const gt = group(todo, false), gd = group(done, true);
+  $('st-cust').textContent = gt.length;
+  $('st-bills').textContent = todo.length;
+  $('st-done').textContent = done.length;
+  const groups = filtered(tab === 'todo' ? gt : gd);
+  const list = $('list'), em = $('empty');
+  if (!groups.length) {
+    list.innerHTML = ''; em.style.display = 'block';
+    em.innerHTML = tab === 'todo'
+      ? '<span class="material-symbols-outlined ms">local_shipping</span><b>Nothing to deliver right now</b><span class="t">Customers appear here once the admin accepts their order</span>'
+      : '<span class="material-symbols-outlined ms">inventory_2</span><b>No deliveries marked today</b>';
+    return;
+  }
+  em.style.display = 'none';
+  shownKeys = groups.map(g => g.key);
+  list.innerHTML = groups.map((g, idx) => {
+    const n = g.bills.length;
+    return `<button class="cust btn" onclick="openCust(${idx})">
+      <div class="avatar">${esc(initials(g.name))}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="cust-name">${esc(g.name)}</div>
+        <div class="cust-sub">${esc(g.phone || 'No phone')}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <span class="badge ${tab === 'todo' ? 'b-blue' : 'b-green'}">${n} bill${n > 1 ? 's' : ''}</span>
+        <div style="font-size:13px;font-weight:800;color:#1a5c2a;margin-top:4px;">${inr(g.total)}</div>
+      </div>
+      <span class="material-symbols-outlined ms" style="color:#d1d5db;font-size:20px;">chevron_right</span>
+    </button>`;
+  }).join('');
+};
+
+/* ---------- customer sheet ---------- */
+function currentGroup() {
+  const src = tab === 'todo' ? todo : done;
+  return group(src, tab === 'done').find(g => g.key === openKey) || null;
+}
+
+window.openCust = function (idx) {
+  const key = shownKeys[idx];
+  if (key === undefined) return;
+  openKey = key;
+  $('sheet-bd').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  refreshSheet(true);
+};
+
+window.closeSheet = function () {
+  $('sheet-bd').classList.remove('open');
+  document.body.style.overflow = '';
+  openKey = null;
+};
+
+function refreshSheet(fresh) {
+  if (!openKey || !$('sheet-bd').classList.contains('open')) return;
+  const g = currentGroup();
+  if (!g) { closeSheet(); return; }
+  const readOnly = tab === 'done';
+  $('sh-av').textContent = initials(g.name);
+  $('sh-name').textContent = g.name;
+  $('sh-phone').textContent = g.phone || 'No phone';
+  $('sh-call').href = g.phone ? 'tel:' + g.phone : '#';
+  $('sh-call').style.display = g.phone ? 'inline-flex' : 'none';
+
+  // keep expanded bills expanded across live updates
+  const openIds = fresh ? null : new Set([...document.querySelectorAll('#sh-body .bill.open')].map(e => e.dataset.id));
+  const multi = g.bills.length > 1;
+  let html = '';
+  if (multi) html += `<span class="lbl">${g.bills.length} bills for this customer</span>`;
+  html += g.bills.map(o => billHtml(o, multi, readOnly, multi ? (openIds ? openIds.has(o.id) : false) : true)).join('');
+  $('sh-body').innerHTML = html;
+
+  const foot = $('sh-foot');
+  if (!readOnly && multi) {
+    foot.style.display = 'block';
+    foot.innerHTML = `<button class="btn-main dark btn" onclick="markDelivered([${g.bills.map(o => "'" + o.id + "'").join(',')}])"><span class="material-symbols-outlined ms" style="font-size:20px;">done_all</span>Mark all ${g.bills.length} bills delivered</button>`;
+  } else { foot.style.display = 'none'; foot.innerHTML = ''; }
+}
+
+function billHtml(o, multi, readOnly, open) {
+  const items = (o.items || []).map(i => `
+    <div class="it">
+      <div class="ph"><span class="material-symbols-outlined ms" style="font-size:22px;">inventory_2</span>${i.imageUrl ? `<img src="${esc(i.imageUrl)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
+      <div style="min-width:0;flex:1;">
+        <div class="it-name">${esc(i.name)}</div>
+        <div class="it-sub">${i.selectedWeight ? `<span class="tag">${esc(i.selectedWeight)}</span> ` : ''}${inr(i.price)} \u00D7 ${esc(i.qty)}</div>
+      </div>
+      <div class="it-amt">${inr((i.price || 0) * (i.qty || 0))}</div>
+    </div>`).join('');
+  const meat = o.meatPreorder && (o.items || []).length && (o.items || []).every(i => i.meat);
+  const cod = /cod|cash/i.test(o.payment || '') && o.paymentStatus !== 'Paid';
+  return `<div class="bill ${open ? 'open' : ''} ${multi ? '' : 'solo'}" data-id="${o.id}">
+    <button class="bill-h btn" ${multi ? `onclick="this.parentElement.classList.toggle('open')"` : ''}>
+      <div>
+        <div class="bill-no">Bill ${esc(billLabel(o))}${meat ? ' <span class="badge b-red" style="font-size:9px;margin-left:4px;">MEAT</span>' : ''}</div>
+        <div class="bill-meta">${esc(fmtDate(o.dt))} \u00B7 ${(o.items || []).length} item(s)</div>
+      </div>
+      <div class="bill-total">${inr(o.total)}</div>
+      <span class="material-symbols-outlined ms chev">expand_more</span>
+    </button>
+    <div class="bill-b">
+      ${items}
+      ${o.discountAmount > 0 ? `<div class="row"><span>Discount${o.promoUsed ? ' (' + esc(o.promoUsed) + ')' : ''}</span><span style="color:#16a34a;font-weight:700;">-${inr(o.discountAmount)}</span></div>` : ''}
+      <div class="row tot"><span>Total</span><span style="color:#1a5c2a;">${inr(o.total)}</span></div>
+      <div class="row"><span>Payment</span><span style="font-weight:700;">${esc(o.payment || '-')}${o.paymentStatus ? ' \u00B7 ' + esc(o.paymentStatus) : ''}</span></div>
+      ${o.pickupLocation && !/walk-in/i.test(o.pickupLocation) ? `<div class="row"><span>Location</span><span style="font-weight:700;">${esc(o.pickupLocation)}</span></div>` : ''}
+      ${!readOnly && cod ? `<div class="cash"><span class="material-symbols-outlined ms" style="font-size:18px;">payments</span>Collect ${inr(o.total)} from customer</div>` : ''}
+      ${o.notes ? `<div class="note"><b>Note:</b> ${esc(o.notes)}</div>` : ''}
+      ${readOnly
+        ? `<div class="done-line"><span class="material-symbols-outlined ms" style="font-size:18px;">task_alt</span>Delivered ${esc(fmtDate(o.dd))}</div>`
+        : `<button class="btn-main btn" onclick="markDelivered(['${o.id}'])"><span class="material-symbols-outlined ms" style="font-size:20px;">task_alt</span>Mark as delivered</button>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- mark delivered ---------- */
+let cfResolve = null;
+function askConfirm(title, msg) {
+  $('cf-title').textContent = title; $('cf-msg').textContent = msg;
+  $('confirm-bd').classList.add('open');
+  return new Promise(r => { cfResolve = r; });
+}
+window.confirmAnswer = function (v) { $('confirm-bd').classList.remove('open'); if (cfResolve) { cfResolve(v); cfResolve = null; } };
+
+window.markDelivered = async function (ids) {
+  const g = currentGroup();
+  const n = ids.length;
+  const ok = await askConfirm(
+    n > 1 ? 'Deliver all ' + n + ' bills?' : 'Mark as delivered?',
+    (g ? g.name : 'Customer') + (n > 1 ? ' \u2013 ' + n + ' bills will be marked delivered.' : ' \u2013 this bill will be marked delivered.')
+  );
+  if (!ok) return;
+  document.querySelectorAll('#sh-body .btn-main, #sh-foot .btn-main').forEach(b => { b.disabled = true; });
+  try {
+    const batch = writeBatch(db);
+    ids.forEach(id => batch.update(doc(db, 'orders', id), {
+      status: 'Delivered',
+      deliveredAt: serverTimestamp(),
+      deliveredBy: uid,
+      deliveredByName: me?.name || ''
+    }));
+    await batch.commit();
+    toast(n > 1 ? n + ' bills marked delivered' : 'Marked as delivered');
+  } catch (e) {
+    document.querySelectorAll('#sh-body .btn-main, #sh-foot .btn-main').forEach(b => { b.disabled = false; });
+    toast(e.code === 'permission-denied' ? 'Not allowed. Ask admin to update Firestore rules for delivery login' : 'Error: ' + (e.message || e.code || 'unknown'));
+  }
+};
+
+/* ---------- install (PWA) ---------- */
+let deferredPrompt = null;
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function showInstall(on) { ['install-login', 'install-top'].forEach(id => { const el = $(id); if (el) el.style.display = on ? 'flex' : 'none'; }); }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (!isStandalone) showInstall(true); });
+window.addEventListener('appinstalled', () => { deferredPrompt = null; showInstall(false); toast('App installed'); });
+if (isIOS && !isStandalone) showInstall(true);
+window.installApp = async function () {
+  if (deferredPrompt) { deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (_) {} deferredPrompt = null; showInstall(false); }
+  else if (isIOS) { $('ios-bd').classList.add('open'); }
+  else { toast('Use the browser menu and choose Install app'); }
+};
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

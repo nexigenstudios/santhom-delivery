@@ -341,7 +341,7 @@ function subscribe() {
   const qd = query(collection(db, 'orders'), where('deliveredBy', '==', uid));
   unsubD = onSnapshot(qd, snap => {
     const today = new Date().toLocaleDateString('en-IN');
-    done = snap.docs.map(norm).filter(o => o.dd && o.dd.toLocaleDateString('en-IN') === today);
+    done = snap.docs.map(norm).filter(o => o.status === 'Delivered' && o.dd && o.dd.toLocaleDateString('en-IN') === today);
     render(); refreshSheet();
   }, () => { /* delivered list is optional */ });
 }

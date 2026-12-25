@@ -827,12 +827,12 @@ function stopPos() {
 }
 
 function cartLines() {
-  return Object.entries(cart).map(([id, qty]) => ({ p: products.find(x => x.id === id), qty })).filter(l => l.p);
+  return Object.entries(cart).map(([id, qty]) => ({ p: products.find(x => x.id === id), qty })).filter(l => l.p && !l.p.stockHidden);
 }
 window.posRender = function () {
   if (!section) return;
   const q = $('pos-q').value.trim().toLowerCase(), bill = section === 'billing';
-  const list = products.filter(p => ((p.name || '') + ' ' + (p.category || '')).toLowerCase().includes(q));
+  const list = products.filter(p => !p.stockHidden && ((p.name || '') + ' ' + (p.category || '')).toLowerCase().includes(q));
   $('pos-list').innerHTML = list.map(p => {
     const n = Number(p.stock) || 0;
     const info = `<div style="flex:1;min-width:0;"><b>${esc(p.name)}</b><div style="font-size:12px;color:${n < 10 ? '#dc2626' : '#6b7280'};">${inr(p.price)} · Stock: ${n}</div></div>`;

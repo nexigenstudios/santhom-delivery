@@ -156,6 +156,62 @@ body.mode-packing .sb-item.active { background: #c2410c; }
 body.mode-packing .sb-item.active .sb-count { color: #c2410c; }
 body.mode-packing .input-f:focus { border-color: #c2410c; }
 body.mode-packing .done-line { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+
+/* ---------- refreshed interface ---------- */
+:root { --g:#146c38; --g-d:#0c3f22; --line:#dfe8e1; }
+body { background:#f2f6f3; color:#14231a; }
+input, select { font-size:16px; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #f2b544; outline-offset:2px; }
+#topbar { background:var(--g-d); color:#fff; border:0; padding-left:calc(14px + env(safe-area-inset-left)); padding-right:calc(14px + env(safe-area-inset-right)); }
+#topbar #worker-name { color:#b9d6c4 !important; }
+#topbar .icon-btn { background:rgba(255,255,255,.12); color:#fff; }
+#menu-btn { display:none !important; }
+#sidebar-bd { display:none !important; }
+#main { max-width:1100px; }
+.stat-card, .cust, .p-card, .cart { border:1px solid var(--line); border-radius:16px; box-shadow:0 2px 10px rgba(12,63,34,.06); }
+.tab-btn { background:#e3ece5; padding:12px; }
+.tab-btn.active, .btn-main { background:var(--g); }
+#main #list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); gap:10px; }
+#main .cust { margin:0; }
+#pos { width:100%; max-width:1200px; margin:0 auto; padding:14px; gap:12px; grid-template-columns:minmax(0,1fr); align-content:start; }
+#pos-list { display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); align-content:start; }
+.p-card { background:#fff; padding:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.p-card b { overflow-wrap:anywhere; }
+.p-act { display:flex; gap:6px; }
+.p-act button { min-height:44px; }
+#pos.stock .p-act { width:100%; }
+#pos.stock .p-act input { flex:1; min-width:0; width:auto !important; }
+.cart { background:#fff; padding:14px; }
+.cart button { min-height:40px; min-width:40px; }
+.cart-empty { display:none; }
+/* phones and tablets: bottom bar */
+#sidebar { display:none; }
+#app.visible ~ #sidebar { display:flex; flex-direction:row; top:auto; right:0; bottom:0; width:100%; max-width:none; transform:none; transition:none; border-top:1px solid var(--line); box-shadow:0 -4px 16px rgba(12,63,34,.08); padding:6px env(safe-area-inset-right) calc(6px + env(safe-area-inset-bottom)) env(safe-area-inset-left); }
+.sb-head, .sb-foot, .sb-lbl, .sb-note { display:none !important; }
+.sb-nav { display:flex; gap:4px; padding:0 6px; overflow:visible; }
+.sb-item { flex:1; min-width:0; flex-direction:column; gap:2px; margin:0; padding:7px 2px; font-size:11px; background:transparent; position:relative; }
+.sb-item .sb-txt { flex:none; }
+.sb-item .sb-count { position:absolute; top:2px; left:calc(50% + 6px); }
+.sb-item.active, body.mode-packing .sb-item.active { background:var(--g); color:#fff; }
+#app.visible { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+#toast { bottom:calc(90px + env(safe-area-inset-bottom)); }
+.modal-bd { z-index:200; }
+@media (max-width:999px) { #pos.billing #pos-cart { order:3; position:sticky; bottom:calc(76px + env(safe-area-inset-bottom)); max-height:45dvh; overflow-y:auto; } }
+/* laptop: side rail and two-column billing */
+@media (min-width:1000px) {
+  #app.visible { padding:0 0 0 210px; }
+  #app.visible ~ #sidebar { flex-direction:column; top:0; right:auto; width:210px; border:0; border-right:1px solid var(--line); box-shadow:none; padding:16px 0; }
+  .sb-nav { flex-direction:column; justify-content:flex-start; gap:6px; }
+  .sb-item { flex:none; flex-direction:row; gap:12px; padding:13px 12px; font-size:14px; text-align:left; }
+  .sb-item .sb-txt { flex:1; }
+  .sb-item .sb-count { position:static; }
+  #toast { bottom:24px; }
+  #pos.billing { grid-template-columns:minmax(0,1fr) 360px; align-items:start; }
+  #pos.billing #pos-q { grid-column:1; grid-row:1; }
+  #pos.billing #pos-list { grid-column:1; grid-row:2; }
+  #pos.billing #pos-cart { grid-column:2; grid-row:1 / span 2; position:sticky; top:78px; max-height:calc(100dvh - 96px); overflow-y:auto; }
+  .cart-empty { display:block; border:2px dashed var(--line); border-radius:16px; padding:32px 16px; text-align:center; color:#5d7265; }
+}
 </style>
 </head>
 <body>
@@ -195,6 +251,12 @@ body.mode-packing .done-line { background: #fff7ed; border-color: #fed7aa; color
     <button id="install-top" class="icon-btn btn" onclick="installApp()" title="Install app" style="display:none;"><span class="material-symbols-outlined ms" style="font-size:20px;">download</span></button>
     <button class="icon-btn btn" onclick="doLogout()" title="Sign out"><span class="material-symbols-outlined ms" style="font-size:20px;">logout</span></button>
   </div>
+
+<div id="pos" style="display:none;">
+  <input id="pos-q" class="input-f" placeholder="Search product or category" oninput="posRender()" >
+  <div id="pos-cart"></div>
+  <div id="pos-list"></div>
+</div>
 
   <div id="main">
     <div class="stat-card">
@@ -243,6 +305,8 @@ body.mode-packing .done-line { background: #fff7ed; border-color: #fed7aa; color
       <span class="sb-txt">Packing<span class="sb-note" id="sb-note-packing"></span></span>
       <span class="sb-count" id="sb-count-packing"></span>
     </button>
+    <button class="sb-item btn" id="sb-billing" onclick="openPos('billing')"><span class="material-symbols-outlined ms" style="font-size:24px;">point_of_sale</span><span class="sb-txt">Billing</span></button>
+    <button class="sb-item btn" id="sb-stock" onclick="openPos('stock')"><span class="material-symbols-outlined ms" style="font-size:24px;">inventory</span><span class="sb-txt">Stock</span></button>
   </div>
   <div class="sb-foot">
     <button class="sb-out btn" onclick="closeSidebar();doLogout()"><span class="material-symbols-outlined ms" style="font-size:20px;">logout</span>Sign out</button>
@@ -290,7 +354,7 @@ body.mode-packing .done-line { background: #fff7ed; border-color: #fed7aa; color
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initializeFirestore, collection, doc, getDoc, onSnapshot, query, where, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { initializeFirestore, collection, doc, getDoc, onSnapshot, query, where, writeBatch, serverTimestamp, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 // Same Firebase project as the Santhom Stores admin app
 const firebaseConfig = {
@@ -341,7 +405,7 @@ onAuthStateChanged(auth, async user => {
     if (unsubD) { unsubD(); unsubD = null; }
     if (unsubP) { unsubP(); unsubP = null; }
     stopModes(); stopMe();
-    todo = []; done = []; packedDone = []; knownIds = null; closeSheet(); closeSidebar();
+    stopPos(); todo = []; done = []; packedDone = []; knownIds = null; closeSheet(); closeSidebar();
     $('login-screen').style.display = 'flex';
     $('app').classList.remove('visible');
     return;
@@ -540,13 +604,13 @@ function applyMode() {
   ['sl-1', 'sl-2', 'sl-3'].forEach((id, i) => { $(id).textContent = c.stats[i]; });
   $('cf-yes').textContent = c.yes;
   const both = modes.delivery && modes.packing;
-  $('menu-btn').style.display = both ? '' : 'none';
-  if (!both) closeSidebar();
+  $('menu-btn').style.display = '';
   ['delivery', 'packing'].forEach(m => {
     $('sb-' + m).classList.toggle('active', m === mode);
     $('sb-' + m).classList.toggle('off', !modes[m]);
     $('sb-note-' + m).textContent = modes[m] ? '' : 'Turned off by admin';
   });
+  if (section) showSection();
 }
 
 function setMode(m) {
@@ -562,7 +626,8 @@ function setMode(m) {
 window.switchMode = function (m) {
   if (!modes[m]) { toast('This section is turned off by the admin'); return; }
   closeSidebar();
-  if (m !== mode) setMode(m);
+  const left = section; section = ''; showSection();
+  if (m !== mode) setMode(m); else if (left) applyMode();
 };
 window.openSidebar = function () { $('sidebar').classList.add('open'); $('sidebar-bd').classList.add('open'); };
 window.closeSidebar = function () { $('sidebar').classList.remove('open'); $('sidebar-bd').classList.remove('open'); };
@@ -730,6 +795,127 @@ window.markDone = async function (ids) {
     document.querySelectorAll('#sh-body .btn-main, #sh-foot .btn-main').forEach(b => { b.disabled = false; });
     toast(e.code === 'permission-denied' ? 'Not allowed. Ask admin to update Firestore rules for this login' : 'Error: ' + (e.message || e.code || 'unknown'));
   }
+};
+
+
+/* ---------- billing and stock ---------- */
+let section = '', products = [], unsubProducts = null, cart = {}, saving = false;
+const small = 'border:none;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;';
+const card = 'background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:8px;';
+
+function showSection() {
+  $('main').style.display = section ? 'none' : '';
+  $('pos').style.display = section ? 'grid' : 'none';
+  $('pos').className = section;
+  ['billing', 'stock'].forEach(k => $('sb-' + k).classList.toggle('active', k === section));
+  if (!section) return;
+  ['delivery', 'packing'].forEach(m => $('sb-' + m).classList.remove('active'));
+  $('app-title').textContent = section === 'billing' ? 'Santhom Billing' : 'Santhom Stock';
+}
+window.openPos = function (k) {
+  section = k; closeSidebar(); closeSheet(); $('pos-q').value = ''; showSection(); posRender();
+  if (unsubProducts) return;
+  const col = collection(db, 'products');
+  unsubProducts = onSnapshot(me?.hostelId ? query(col, where('hostelId', '==', me.hostelId)) : col, snap => {
+    products = snap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+    posRender();
+  }, e => { unsubProducts = null; toast('Could not load products: ' + (e.code || e.message)); });
+};
+function stopPos() {
+  if (unsubProducts) { unsubProducts(); unsubProducts = null; }
+  products = []; cart = {}; section = ''; showSection();
+}
+
+function cartLines() {
+  return Object.entries(cart).map(([id, qty]) => ({ p: products.find(x => x.id === id), qty })).filter(l => l.p);
+}
+window.posRender = function () {
+  if (!section) return;
+  const q = $('pos-q').value.trim().toLowerCase(), bill = section === 'billing';
+  const list = products.filter(p => ((p.name || '') + ' ' + (p.category || '')).toLowerCase().includes(q));
+  $('pos-list').innerHTML = list.map(p => {
+    const n = Number(p.stock) || 0;
+    const info = `<div style="flex:1;min-width:0;"><b>${esc(p.name)}</b><div style="font-size:12px;color:${n < 10 ? '#dc2626' : '#6b7280'};">${inr(p.price)} · Stock: ${n}</div></div>`;
+    const act = bill
+      ? `<button style="${small}background:#2d8a45;color:#fff;${n > 0 ? '' : 'opacity:.4;'}" ${n > 0 ? '' : 'disabled'} onclick="posQty('${p.id}',1)">Add</button>`
+      : `<input id="q-${p.id}" type="number" min="0" inputmode="numeric" class="input-f" placeholder="Qty" style="width:80px;">
+         <button style="${small}background:#e2f0e6;" onclick="posStock('${p.id}','add')">Add</button>
+         <button style="${small}background:#fee2e2;" onclick="posStock('${p.id}','subtract')">Remove</button>
+         <button style="${small}background:#e5e7eb;" onclick="posStock('${p.id}','set')">Set</button>`;
+    const pic = `<div class="ph">${esc(initials(p.name))}${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`;
+    return `<div class="p-card">${pic}${info}<div class="p-act">${act}</div></div>`;
+  }).join('') || '<p style="text-align:center;color:#6b7280;">No products found</p>';
+  const lines = bill ? cartLines() : [];
+  const name = $('pos-name')?.value || '', pay = $('pos-pay')?.value || 'Cash';
+  $('pos-cart').innerHTML = !lines.length ? (bill ? '<div class="cart-empty">Tap Add on a product to start a bill</div>' : '') : `<div class="cart">` + lines.map(l =>
+    `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;"><span style="flex:1;">${esc(l.p.name)}</span>
+     <button style="${small}" onclick="posQty('${l.p.id}',-1)">−</button><b>${l.qty}</b><button style="${small}" onclick="posQty('${l.p.id}',1)">+</button>
+     <span style="width:70px;text-align:right;">${inr(l.qty * (l.p.price || 0))}</span></div>`).join('')
+    + `<input id="pos-name" class="input-f" placeholder="Customer name (optional)" value="${esc(name)}" style="margin:6px 0;">
+    <select id="pos-pay" class="input-f">${['Cash', 'UPI', 'Card'].map(m => `<option ${m === pay ? 'selected' : ''}>${m}</option>`).join('')}</select>
+    <button style="${small}background:#1a5c2a;color:#fff;width:100%;margin-top:8px;" onclick="posSave()">Save bill · ${inr(lines.reduce((t, l) => t + l.qty * (l.p.price || 0), 0))}</button></div>`;
+};
+window.posQty = function (id, d) {
+  const p = products.find(x => x.id === id), n = (cart[id] || 0) + d;
+  if (!p) return;
+  if (n > (Number(p.stock) || 0)) { toast('Only ' + (p.stock || 0) + ' in stock'); return; }
+  if (n <= 0) delete cart[id]; else cart[id] = n;
+  posRender();
+};
+const failText = e => e.code === 'permission-denied' ? 'Not allowed. Ask admin to update Firestore rules for this login' : (e.message || 'Could not save');
+
+window.posStock = async function (id, type) {
+  const qty = parseInt($('q-' + id).value, 10), p = products.find(x => x.id === id);
+  if (!p || !(qty >= 0)) { toast('Enter a quantity'); return; }
+  $('cf-yes').textContent = 'Yes, update';
+  const ok = await askConfirm('Update stock?', p.name + ': ' + type + ' ' + qty);
+  $('cf-yes').textContent = MODES[mode].yes;
+  if (!ok) return;
+  try {
+    await runTransaction(db, async t => {
+      const ref = doc(db, 'products', id), snap = await t.get(ref);
+      const cur = Number(snap.data()?.stock) || 0;
+      const next = type === 'set' ? qty : type === 'add' ? cur + qty : Math.max(0, cur - qty);
+      t.update(ref, { stock: next, updatedAt: new Date().toISOString() });
+    });
+    toast('Stock updated');
+  } catch (e) { toast(failText(e)); }
+};
+
+window.posSave = async function () {
+  const lines = cartLines();
+  if (saving || !lines.length) return;
+  saving = true;
+  const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const week = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const field = 'd_' + week, orderRef = doc(collection(db, 'orders'));
+  const name = $('pos-name').value.trim() || 'Walk-in Customer', payment = $('pos-pay').value;
+  try {
+    let billNo = 0;
+    await runTransaction(db, async t => {
+      const refs = lines.map(l => doc(db, 'products', l.p.id));
+      const snaps = await Promise.all(refs.map(r => t.get(r)));
+      const cRef = doc(db, 'settings', 'billCounters'), c = await t.get(cRef);
+      const items = snaps.map((s, i) => {
+        const p = s.data(), qty = lines[i].qty;
+        if (!p || (Number(p.stock) || 0) < qty) throw new Error('Not enough stock for ' + lines[i].p.name);
+        return { id: lines[i].p.id, name: p.name, price: Number(p.price) || 0, qty, category: p.category || 'Other', imageUrl: p.imageUrl || '', isProduct: true };
+      });
+      const total = items.reduce((a, i) => a + i.price * i.qty, 0);
+      billNo = (Number(c.data()?.[field]) || 0) + 1;
+      snaps.forEach((s, i) => t.update(refs[i], { stock: Number(s.data().stock) - items[i].qty, updatedAt: new Date().toISOString() }));
+      t.set(cRef, { [field]: billNo, [field + '_t']: Date.now() }, { merge: true });
+      t.set(orderRef, {
+        orderId: 'POS-' + Date.now(), source: 'billing', billType: 'pos', billNo, billSeries: 'daily', billKey: week,
+        name, phone: '', email: '', address: '', items, subtotal: total, discountAmount: 0, promoUsed: '', gstPct: 0, gstAmount: 0, total,
+        payment, paymentStatus: 'Paid', status: 'Delivered', deliveryMode: 'pickup', pickupLocation: 'Store Counter (Walk-in)', pickupPointId: '', notes: '',
+        hostelId: me?.hostelId || lines[0].p.hostelId || '', hostelName: me?.hostelName || lines[0].p.hostelName || '',
+        createdAt: serverTimestamp(), createdBy: me?.name || ''
+      });
+    });
+    cart = {}; $('pos-cart').innerHTML = ''; posRender(); toast('Bill #' + billNo + ' saved');
+  } catch (e) { toast(failText(e)); }
+  saving = false;
 };
 
 /* ---------- install (PWA) ---------- */

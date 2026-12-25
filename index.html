@@ -213,6 +213,22 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline:3px so
   .cart-empty { display:block; border:2px dashed var(--line); border-radius:16px; padding:32px 16px; text-align:center; color:#5d7265; }
 }
 .sb-item.off { display:none !important; }
+/* ---------- cart list ---------- */
+#pos-cart { z-index:40; min-width:0; }
+.p-card .ph { isolation:isolate; }
+.cart-items { max-height:45dvh; overflow-y:auto; overscroll-behavior:contain; margin-bottom:6px; }
+.cl { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(58px,auto); gap:8px; align-items:center; padding:7px 0; border-bottom:1px solid var(--line); }
+.cl-n { font-size:13px; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+.cl-n small { display:block; font-weight:400; color:#5d7265; }
+.cl-q { display:flex; align-items:center; gap:6px; }
+.cl-q b { min-width:22px; text-align:center; }
+.cl-a { text-align:right; font-weight:800; font-size:13px; }
+@media (max-width:999px) {
+  #pos.billing #pos-cart { max-height:none; overflow:visible; }
+  #pos.billing .cart { padding:10px 12px; box-shadow:0 -6px 20px rgba(12,63,34,.18); }
+  .cart-items { max-height:24dvh; }
+  .cart input, .cart select { padding:8px 10px; margin:0 0 6px !important; }
+}
 </style>
 </head>
 <body>
@@ -848,13 +864,15 @@ window.posRender = function () {
   }).join('') || '<p style="text-align:center;color:#6b7280;">No products found</p>';
   const lines = bill ? cartLines() : [];
   const name = $('pos-name')?.value || '', pay = $('pos-pay')?.value || 'Cash';
-  $('pos-cart').innerHTML = !lines.length ? (bill ? '<div class="cart-empty">Tap Add on a product to start a bill</div>' : '') : `<div class="cart">` + lines.map(l =>
-    `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;"><span style="flex:1;">${esc(l.p.name)}</span>
-     <button style="${small}" onclick="posQty('${l.p.id}',-1)">−</button><b>${l.qty}</b><button style="${small}" onclick="posQty('${l.p.id}',1)">+</button>
-     <span style="width:70px;text-align:right;">${inr(l.qty * (l.p.price || 0))}</span></div>`).join('')
+  const top = document.querySelector('.cart-items')?.scrollTop || 0;
+  $('pos-cart').innerHTML = !lines.length ? (bill ? '<div class="cart-empty">Tap Add on a product to start a bill</div>' : '') : `<div class="cart"><div class="cart-items">` + lines.map(l =>
+    `<div class="cl"><span class="cl-n">${esc(l.p.name)}<small>${inr(l.p.price)} each</small></span>
+     <span class="cl-q"><button aria-label="Less" style="${small}" onclick="posQty('${l.p.id}',-1)">−</button><b>${l.qty}</b><button aria-label="More" style="${small}" onclick="posQty('${l.p.id}',1)">+</button></span>
+     <span class="cl-a">${inr(l.qty * (l.p.price || 0))}</span></div>`).join('') + `</div>`
     + `<input id="pos-name" class="input-f" placeholder="Customer name (optional)" value="${esc(name)}" style="margin:6px 0;">
     <select id="pos-pay" class="input-f">${['Cash', 'UPI', 'Card'].map(m => `<option ${m === pay ? 'selected' : ''}>${m}</option>`).join('')}</select>
     <button style="${small}background:#1a5c2a;color:#fff;width:100%;margin-top:8px;" onclick="posSave()">Save bill · ${inr(lines.reduce((t, l) => t + l.qty * (l.p.price || 0), 0))}</button></div>`;
+  const box = document.querySelector('.cart-items'); if (box) box.scrollTop = top;
 };
 window.posQty = function (id, d) {
   const p = products.find(x => x.id === id), n = (cart[id] || 0) + d;

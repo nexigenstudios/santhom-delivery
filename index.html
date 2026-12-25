@@ -212,6 +212,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline:3px so
   #pos.billing #pos-cart { grid-column:2; grid-row:1 / span 2; position:sticky; top:78px; max-height:calc(100dvh - 96px); overflow-y:auto; }
   .cart-empty { display:block; border:2px dashed var(--line); border-radius:16px; padding:32px 16px; text-align:center; color:#5d7265; }
 }
+.sb-item.off { display:none !important; }
 </style>
 </head>
 <body>
@@ -607,7 +608,7 @@ function applyMode() {
   $('menu-btn').style.display = '';
   ['delivery', 'packing'].forEach(m => {
     $('sb-' + m).classList.toggle('active', m === mode);
-    $('sb-' + m).classList.toggle('off', !modes[m]);
+    $('sb-' + m).classList.toggle('off', !modes[m] || (m === 'delivery' && deliveryFallback));
     $('sb-note-' + m).textContent = modes[m] ? '' : 'Turned off by admin';
   });
   if (section) showSection();

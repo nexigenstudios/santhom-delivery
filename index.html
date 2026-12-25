@@ -229,6 +229,44 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline:3px so
   .cart-items { max-height:24dvh; }
   .cart input, .cart select { padding:8px 10px; margin:0 0 6px !important; }
 }
+#pos-tabs, #pos-bills { grid-column:1 / -1; min-width:0; }
+#pos-tabs { margin:0; }
+#pos-bills { width:100%; max-width:720px; margin:0 auto; }
+.pay-split { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; font-size:12px; }
+.pay-split span { background:#e3ece5; border-radius:999px; padding:6px 11px; }
+.bl { display:block; margin-bottom:8px; }
+.bl summary { display:flex; justify-content:space-between; gap:10px; align-items:center; cursor:pointer; min-height:40px; }
+.bl summary small { display:block; color:#5d7265; margin-top:2px; }
+@media (min-width:1000px) {
+  #pos.billing #pos-tabs { grid-row:1; }
+  #pos.billing #pos-q { grid-row:2; }
+  #pos.billing #pos-list { grid-row:3; }
+  #pos.billing #pos-cart { grid-row:2 / span 2; }
+}
+#pos.billing #pos-cart .cart > b { display:block; }
+@media (max-width:999px) { #pos-cart .cart-empty { display:none; } }
+/* ---------- full billing form ---------- */
+.fl { display:block; font-size:12px; font-weight:700; color:#4d6355; margin-bottom:8px; min-width:0; }
+.fl .input-f { margin-top:3px; padding:10px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:0 8px; }
+#inv-fields { display:none; }
+.custom { margin-bottom:10px; } .custom summary { cursor:pointer; font-weight:700; padding:9px 0; color:var(--g); }
+.today { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--g-d); color:#fff; border:0; border-radius:16px; padding:12px 16px; text-align:left; font-size:12px; }
+.today b { display:block; font-size:18px; }
+#pos-bar { position:sticky; bottom:calc(76px + env(safe-area-inset-bottom)); z-index:40; }
+#pos.billing #pos-cart, .cart-items { max-height:none; overflow:visible; position:static; box-shadow:0 2px 10px rgba(12,63,34,.06); }
+.cart-items { box-shadow:none !important; }
+@media (max-width:999px) { #pos.billing #pos-cart { order:4; } #pos.billing #pos-bar { order:5; } }
+@media (min-width:1000px) {
+  #pos.billing { grid-template-columns:minmax(0,1fr) 380px; }
+  #pos.billing #pos-tabs { grid-area:1 / 1 / 2 / -1; }
+  #pos.billing #pos-today { grid-area:2 / 1 / 3 / -1; }
+  #pos.billing #pos-cust { grid-area:3 / 1; }
+  #pos.billing #pos-q { grid-area:4 / 1; }
+  #pos.billing #pos-list { grid-area:5 / 1; }
+  #pos.billing #pos-cart { grid-area:3 / 2 / 6 / 3; align-self:start; }
+  #pos.billing #pos-bar { display:none !important; }
+}
 </style>
 </head>
 <body>
@@ -270,8 +308,29 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline:3px so
   </div>
 
 <div id="pos" style="display:none;">
+  <div id="pos-tabs" class="tabs">
+    <button class="tab-btn" id="bv-new" onclick="billTab('new')">New bill</button>
+    <button class="tab-btn" id="bv-list" onclick="billTab('list')">Bills</button>
+  </div>
+  <div id="pos-bills"></div>
   <input id="pos-q" class="input-f" placeholder="Search product or category" oninput="posRender()" >
-  <div id="pos-cart"></div>
+  <button id="pos-today" class="today" onclick="billTab('list')"></button>
+  <div id="pos-cust" class="cart">
+    <div class="tabs"><button class="tab-btn active" id="bm-pos" onclick="billType('pos')">POS bill</button><button class="tab-btn" id="bm-invoice" onclick="billType('invoice')">Invoice</button></div>
+    <label class="fl">Customer name<input id="pos-name" class="input-f" type="text" placeholder="Walk-in Customer"></label>
+    <div id="inv-fields" class="two"><label class="fl">Phone<input id="inv-phone" class="input-f" type="tel" ></label><label class="fl">Email<input id="inv-email" class="input-f" type="email" ></label><label class="fl">Invoice no.<input id="inv-no" class="input-f" type="text" ></label><label class="fl">Invoice date<input id="inv-date" class="input-f" type="date" ></label><label class="fl">Due date<input id="inv-due" class="input-f" type="date" ></label><label class="fl">GST number<input id="inv-gstin" class="input-f" type="text" ></label><label class="fl">Billing address<input id="inv-address" class="input-f" type="text" ></label><label class="fl">Payment status<select id="inv-status" class="input-f" ><option>Paid</option><option>Unpaid</option><option>Partial</option></select></label></div>
+  </div>
+  <div id="pos-cart" class="cart">
+    <b>Bill items</b>
+    <div class="cart-items"></div>
+    <details class="custom"><summary>+ Add custom item</summary><div class="two"><label class="fl">Item name<input id="ci-name" class="input-f" type="text" ></label><label class="fl">Qty<input id="ci-qty" class="input-f" type="number" min="1" value="1"></label><label class="fl">Price (₹)<input id="ci-price" class="input-f" type="number" min="0"></label><button class="btn-ghost" onclick="addCustom()">Add item</button></div></details>
+    <div class="two"><label class="fl">Discount<input id="b-disc" class="input-f" type="number" min="0" oninput="renderCart()"></label><label class="fl">Discount type<select id="b-disctype" class="input-f" onchange="renderCart()"><option value="flat">₹</option><option value="pct">%</option></select></label><label class="fl">GST<select id="b-gst" class="input-f" onchange="renderCart()"><option value="0">None</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></label><label class="fl">Payment mode<select id="pos-pay" class="input-f" ><option>Cash</option><option>UPI</option><option>Card</option><option>Credit</option></select></label></div>
+    <label class="fl">Notes / terms<input id="b-notes" class="input-f" type="text" placeholder="Thank you for shopping with us"></label>
+    <div id="pos-sum"></div>
+    <button class="btn-main" id="pos-savebtn" onclick="posSave()">Save bill</button>
+    <div id="pos-saved"></div>
+  </div>
+  <button id="pos-bar" class="btn-main" onclick="document.getElementById('pos-cart').scrollIntoView({behavior:'smooth'})"></button>
   <div id="pos-list"></div>
 </div>
 
@@ -294,6 +353,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline:3px so
       <button class="tab-btn" id="tab-done" onclick="setTab('done')">Completed Today</button>
     </div>
 
+    <label id="hist-row" class="fl" style="display:none;">Date<input id="hist-date" type="date" class="input-f" onchange="pickDate(this.value)"></label>
     <div id="list"></div>
     <div id="empty" class="empty" style="display:none;"></div>
   </div>
@@ -512,19 +572,29 @@ function subscribe() {
     render(); refreshSheet();
   }, e => showLoadError(e));
 
-  const today = () => new Date().toLocaleDateString('en-IN');
-  const qd = query(collection(db, 'orders'), where('deliveredBy', '==', uid));
-  unsubD = onSnapshot(qd, snap => {
-    done = snap.docs.map(norm).filter(o => o.status === 'Delivered' && o.dd && o.dd.toLocaleDateString('en-IN') === today());
-    render(); refreshSheet();
-  }, () => { /* delivered list is optional */ });
-
-  const qp = query(collection(db, 'orders'), where('packedBy', '==', uid));
-  unsubP = onSnapshot(qp, snap => {
-    packedDone = snap.docs.map(norm).filter(o => o.packed === true && o.pd && o.pd.toLocaleDateString('en-IN') === today());
-    render(); refreshSheet();
-  }, () => { /* packed list is optional */ });
+  subscribeHistory(todayKey());
 }
+
+let histDate = '', histIsToday = true;
+const todayKey = () => new Date().toLocaleDateString('en-CA');
+function subscribeHistory(key) {
+  if (unsubD) unsubD(); if (unsubP) unsubP();
+  histDate = key; histIsToday = key === todayKey(); done = []; packedDone = [];
+  $('hist-date').value = key;
+  const from = new Date(key + 'T00:00:00'), to = new Date(from); to.setDate(to.getDate() + 1);
+  const day = field => query(collection(db, 'orders'), where(field, '>=', from), where(field, '<', to));
+  const failed = e => toast('Could not load history: ' + (e.code || e.message));
+  unsubD = onSnapshot(day('deliveredAt'), snap => {
+    done = snap.docs.map(norm).filter(o => o.status === 'Delivered');
+    render(); refreshSheet();
+  }, failed);
+  unsubP = onSnapshot(day('packedAt'), snap => {
+    packedDone = snap.docs.map(norm).filter(o => o.packed === true);
+    render(); refreshSheet();
+  }, failed);
+}
+window.pickDate = function (v) { closeSheet(); subscribeHistory(v || todayKey()); render(); };
+setInterval(() => { if (uid && histIsToday && histDate && histDate !== todayKey()) subscribeHistory(todayKey()); }, 60000);
 
 /* ---------- which sections are switched on (set by admin) ---------- */
 // Branch override: hostels/{hostelId}.appModes ; default for everyone: settings/appModes
@@ -594,18 +664,18 @@ function filtered(list) {
 const MODES = {
   delivery: {
     name: 'Delivery', title: 'Santhom Delivery', verb: 'completed',
-    todoTab: 'To Deliver', doneTab: 'Completed Today',
-    stats: ['Customers', 'Bills to deliver', 'Completed today'],
+    todoTab: 'To Deliver', doneTab: 'Delivered',
+    stats: ['Customers', 'Bills to deliver', 'Delivered'],
     emptyTodo: ['local_shipping', 'Nothing to deliver right now', 'Customers appear here once the admin accepts their order'],
-    emptyDone: ['inventory_2', 'No deliveries completed today', ''],
+    emptyDone: ['inventory_2', 'No deliveries on this date', ''],
     btn: 'Mark as completed', yes: 'Yes, completed', btnIcon: 'task_alt'
   },
   packing: {
     name: 'Packing', title: 'Santhom Packing', verb: 'packed',
-    todoTab: 'To Pack', doneTab: 'Packed Today',
-    stats: ['Customers', 'Bills to pack', 'Packed today'],
+    todoTab: 'To Pack', doneTab: 'Packed',
+    stats: ['Customers', 'Bills to pack', 'Packed'],
     emptyTodo: ['package_2', 'Nothing to pack right now', 'Customers appear here once the admin accepts their order'],
-    emptyDone: ['inventory_2', 'No bills packed today', ''],
+    emptyDone: ['inventory_2', 'No bills packed on this date', ''],
     btn: 'Mark as packed', yes: 'Yes, packed', btnIcon: 'package_2'
   }
 };
@@ -660,6 +730,7 @@ window.setTab = function (t) {
 window.render = function () {
   const c = MODES[mode];
   const gt = group(todoList(), false), gd = group(doneList(), true);
+  $('hist-row').style.display = tab === 'done' ? 'block' : 'none';
   $('st-cust').textContent = gt.length;
   $('st-bills').textContent = todoList().length;
   $('st-done').textContent = doneList().length;
@@ -685,6 +756,7 @@ window.render = function () {
       <div style="flex:1;min-width:0;">
         <div class="cust-name">${esc(g.name)}</div>
         <div class="cust-sub">${esc(g.phone || 'No phone')}</div>
+        ${tab === 'done' ? `<div class="cust-sub">${mode === 'packing' ? 'Packed' : 'Delivered'} by ${esc([...new Set(g.bills.map(o => (mode === 'packing' ? o.packedByName : o.deliveredByName) || 'Unknown'))].join(', '))}</div>` : ''}
       </div>
       <div style="text-align:right;flex-shrink:0;">
         <span class="badge ${tab === 'todo' ? (mode === 'packing' ? 'badge-packed' : 'b-blue') : 'b-green'}">${n} bill${n > 1 ? 's' : ''}</span>
@@ -830,7 +902,7 @@ function showSection() {
   $('app-title').textContent = section === 'billing' ? 'Santhom Billing' : 'Santhom Stock';
 }
 window.openPos = function (k) {
-  section = k; closeSidebar(); closeSheet(); $('pos-q').value = ''; showSection(); posRender();
+  section = k; billView = 'new'; if (k === 'billing' && !unsubBills) { range = 1; loadBills(); } closeSidebar(); closeSheet(); $('pos-q').value = ''; showSection(); posRender();
   if (unsubProducts) return;
   const col = collection(db, 'products');
   unsubProducts = onSnapshot(me?.hostelId ? query(col, where('hostelId', '==', me.hostelId)) : col, snap => {
@@ -840,14 +912,19 @@ window.openPos = function (k) {
 };
 function stopPos() {
   if (unsubProducts) { unsubProducts(); unsubProducts = null; }
-  products = []; cart = {}; section = ''; showSection();
+  stopBills(); lastBill = null; clearBill(); products = []; cart = {}; section = ''; showSection();
 }
 
 function cartLines() {
-  return Object.entries(cart).map(([id, qty]) => ({ p: products.find(x => x.id === id), qty })).filter(l => l.p && !l.p.stockHidden);
+  return Object.entries(cart).map(([id, qty]) => ({ p: customItems[id] || products.find(x => x.id === id), qty })).filter(l => l.p && !l.p.stockHidden);
 }
 window.posRender = function () {
   if (!section) return;
+  const listing = section === 'billing' && billView === 'list';
+  $('pos-tabs').style.display = section === 'billing' ? 'flex' : 'none';
+  $('pos-bills').style.display = listing ? 'block' : 'none';
+  ['pos-q', 'pos-cart', 'pos-list'].forEach(id => { $(id).style.display = listing ? 'none' : ''; });
+  ['new', 'list'].forEach(v => $('bv-' + v).classList.toggle('active', v === billView));
   const q = $('pos-q').value.trim().toLowerCase(), bill = section === 'billing';
   const list = products.filter(p => !p.stockHidden && ((p.name || '') + ' ' + (p.category || '')).toLowerCase().includes(q));
   $('pos-list').innerHTML = list.map(p => {
@@ -862,22 +939,53 @@ window.posRender = function () {
     const pic = `<div class="ph">${esc(initials(p.name))}${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`;
     return `<div class="p-card">${pic}${info}<div class="p-act">${act}</div></div>`;
   }).join('') || '<p style="text-align:center;color:#6b7280;">No products found</p>';
-  const lines = bill ? cartLines() : [];
-  const name = $('pos-name')?.value || '', pay = $('pos-pay')?.value || 'Cash';
-  const top = document.querySelector('.cart-items')?.scrollTop || 0;
-  $('pos-cart').innerHTML = !lines.length ? (bill ? '<div class="cart-empty">Tap Add on a product to start a bill</div>' : '') : `<div class="cart"><div class="cart-items">` + lines.map(l =>
+  ['pos-cust', 'pos-cart'].forEach(id => { $(id).style.display = bill && !listing ? '' : 'none'; });
+  $('pos-today').style.display = bill && !listing ? '' : 'none';
+  renderCart(); renderToday();
+};
+let customItems = {}, billMode = 'pos';
+function totals() {
+  const sub = cartLines().reduce((t, l) => t + l.qty * (Number(l.p.price) || 0), 0);
+  const raw = parseFloat($('b-disc').value) || 0;
+  const discount = Math.min(sub, Math.max(0, $('b-disctype').value === 'pct' ? sub * raw / 100 : raw));
+  const gstPct = Number($('b-gst').value) || 0, gst = (sub - discount) * gstPct / 100;
+  return { sub, discount, gstPct, gst, total: sub - discount + gst };
+}
+window.renderCart = function () {
+  const lines = cartLines(), t = totals(), box = document.querySelector('.cart-items'), top = box.scrollTop;
+  box.innerHTML = lines.map(l =>
     `<div class="cl"><span class="cl-n">${esc(l.p.name)}<small>${inr(l.p.price)} each</small></span>
      <span class="cl-q"><button aria-label="Less" style="${small}" onclick="posQty('${l.p.id}',-1)">−</button><b>${l.qty}</b><button aria-label="More" style="${small}" onclick="posQty('${l.p.id}',1)">+</button></span>
-     <span class="cl-a">${inr(l.qty * (l.p.price || 0))}</span></div>`).join('') + `</div>`
-    + `<input id="pos-name" class="input-f" placeholder="Customer name (optional)" value="${esc(name)}" style="margin:6px 0;">
-    <select id="pos-pay" class="input-f">${['Cash', 'UPI', 'Card'].map(m => `<option ${m === pay ? 'selected' : ''}>${m}</option>`).join('')}</select>
-    <button style="${small}background:#1a5c2a;color:#fff;width:100%;margin-top:8px;" onclick="posSave()">Save bill · ${inr(lines.reduce((t, l) => t + l.qty * (l.p.price || 0), 0))}</button></div>`;
-  const box = document.querySelector('.cart-items'); if (box) box.scrollTop = top;
+     <span class="cl-a">${inr(l.qty * (l.p.price || 0))}</span></div>`).join('') || '<p class="note">No items yet. Tap Add on a product.</p>';
+  box.scrollTop = top;
+  $('pos-sum').innerHTML = [['Subtotal', t.sub], ['Discount', -t.discount], ['GST', t.gst]].map(([a, v]) => `<div class="row"><span>${a}</span><span>${inr(v)}</span></div>`).join('') + `<div class="row tot"><span>Total</span><span>${inr(t.total)}</span></div>`;
+  $('pos-savebtn').disabled = !lines.length;
+  $('pos-bar').style.display = lines.length && section === 'billing' && billView === 'new' ? '' : 'none';
+  $('pos-bar').textContent = `View bill · ${lines.reduce((n, l) => n + l.qty, 0)} items · ${inr(t.total)}`;
+  $('pos-saved').innerHTML = lastBill ? `<button class="btn-ghost" onclick="copyBill('')">Copy thermal bill ${esc(billLabel(lastBill))}</button>` : '';
 };
+window.billType = function (m) {
+  billMode = m;
+  ['pos', 'invoice'].forEach(k => $('bm-' + k).classList.toggle('active', k === m));
+  $('inv-fields').style.display = m === 'invoice' ? 'grid' : 'none';
+  if (m === 'invoice' && !$('inv-no').value) { $('inv-no').value = 'INV-' + Date.now().toString().slice(-6); $('inv-date').value = new Date().toLocaleDateString('en-CA'); }
+};
+window.addCustom = function () {
+  const name = $('ci-name').value.trim(), qty = parseInt($('ci-qty').value, 10), price = parseFloat($('ci-price').value);
+  if (!name || !(qty > 0) || !(price >= 0)) { toast('Enter item name, quantity and price'); return; }
+  const id = 'custom' + Date.now();
+  customItems[id] = { id, name, price, custom: true }; cart[id] = qty;
+  $('ci-name').value = ''; $('ci-price').value = ''; $('ci-qty').value = 1;
+  renderCart();
+};
+function renderToday() {
+  const day = bills.filter(o => o.dt.toLocaleDateString('en-IN') === todayStr() && o.status !== 'Cancelled');
+  $('pos-today').innerHTML = `<span>Billed today<b>${day.length} bill${day.length === 1 ? '' : 's'} · ${inr(day.reduce((t, o) => t + (Number(o.total) || 0), 0))}</b></span><span>See bills ›</span>`;
+}
 window.posQty = function (id, d) {
-  const p = products.find(x => x.id === id), n = (cart[id] || 0) + d;
+  const p = customItems[id] || products.find(x => x.id === id), n = (cart[id] || 0) + d;
   if (!p) return;
-  if (n > (Number(p.stock) || 0)) { toast('Only ' + (p.stock || 0) + ' in stock'); return; }
+  if (!p.custom && n > (Number(p.stock) || 0)) { toast('Only ' + (p.stock || 0) + ' in stock'); return; }
   if (n <= 0) delete cart[id]; else cart[id] = n;
   posRender();
 };
@@ -902,39 +1010,170 @@ window.posStock = async function (id, type) {
 };
 
 window.posSave = async function () {
-  const lines = cartLines();
+  const lines = cartLines(), v = id => $(id).value.trim();
   if (saving || !lines.length) return;
-  saving = true;
+  saving = true; $('pos-savebtn').disabled = true;
+  const inv = billMode === 'invoice', t0 = totals(), payment = $('pos-pay').value;
+  const status = inv ? $('inv-status').value : 'Paid', paid = status === 'Paid' && payment !== 'Credit';
   const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  const week = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const field = 'd_' + week, orderRef = doc(collection(db, 'orders'));
-  const name = $('pos-name').value.trim() || 'Walk-in Customer', payment = $('pos-pay').value;
+  const week = d.toLocaleDateString('en-CA'), field = 'd_' + week;
+  const orderRef = doc(collection(db, 'orders'));
+  const orderId = inv ? (v('inv-no') || 'INV-' + Date.now()) : 'POS-' + Date.now();
   try {
-    let billNo = 0;
+    let saved;
     await runTransaction(db, async t => {
-      const refs = lines.map(l => doc(db, 'products', l.p.id));
+      const stock = lines.filter(l => !l.p.custom);
+      const refs = stock.map(l => doc(db, 'products', l.p.id));
       const snaps = await Promise.all(refs.map(r => t.get(r)));
       const cRef = doc(db, 'settings', 'billCounters'), c = await t.get(cRef);
-      const items = snaps.map((s, i) => {
-        const p = s.data(), qty = lines[i].qty;
-        if (!p || (Number(p.stock) || 0) < qty) throw new Error('Not enough stock for ' + lines[i].p.name);
-        return { id: lines[i].p.id, name: p.name, price: Number(p.price) || 0, qty, category: p.category || 'Other', imageUrl: p.imageUrl || '', isProduct: true };
-      });
-      const total = items.reduce((a, i) => a + i.price * i.qty, 0);
-      billNo = (Number(c.data()?.[field]) || 0) + 1;
-      snaps.forEach((s, i) => t.update(refs[i], { stock: Number(s.data().stock) - items[i].qty, updatedAt: new Date().toISOString() }));
-      t.set(cRef, { [field]: billNo, [field + '_t']: Date.now() }, { merge: true });
-      t.set(orderRef, {
-        orderId: 'POS-' + Date.now(), source: 'billing', billType: 'pos', billNo, billSeries: 'daily', billKey: week,
-        name, phone: '', email: '', address: '', items, subtotal: total, discountAmount: 0, promoUsed: '', gstPct: 0, gstAmount: 0, total,
-        payment, paymentStatus: 'Paid', status: 'Delivered', deliveryMode: 'pickup', pickupLocation: 'Store Counter (Walk-in)', pickupPointId: '', notes: '',
-        hostelId: me?.hostelId || lines[0].p.hostelId || '', hostelName: me?.hostelName || lines[0].p.hostelName || '',
+      snaps.forEach((s, i) => { if (!s.exists() || (Number(s.data().stock) || 0) < stock[i].qty) throw new Error('Not enough stock for ' + stock[i].p.name); });
+      const items = lines.map(l => ({ id: l.p.custom ? '' : l.p.id, name: l.p.name, price: Number(l.p.price) || 0, qty: l.qty, category: l.p.category || 'Other', imageUrl: l.p.imageUrl || '', isProduct: !l.p.custom }));
+      saved = {
+        orderId, source: 'billing', app: 'delivery', billType: billMode,
+        name: v('pos-name') || 'Walk-in Customer', phone: inv ? v('inv-phone') : '', email: inv ? v('inv-email') : '', address: inv ? v('inv-address') : '', gstNumber: inv ? v('inv-gstin') : '',
+        items, subtotal: t0.sub, discountAmount: t0.discount, promoUsed: t0.discount > 0 ? 'Bill discount' : '', gstPct: t0.gstPct, gstAmount: t0.gst, total: t0.total,
+        payment, paymentStatus: paid ? 'Paid' : (payment === 'Credit' && status === 'Paid' ? 'Unpaid' : status), status: paid ? 'Delivered' : 'Pending',
+        deliveryMode: 'pickup', pickupLocation: 'Store Counter (Walk-in)', pickupPointId: '', notes: v('b-notes'),
+        invoiceNo: inv ? orderId : '', invoiceDate: inv ? v('inv-date') : '', dueDate: inv ? v('inv-due') : '',
+        hostelId: me?.hostelId || stock[0]?.p.hostelId || '', hostelName: me?.hostelName || stock[0]?.p.hostelName || '',
         createdAt: serverTimestamp(), createdBy: me?.name || ''
-      });
+      };
+      if (!inv) {
+        const n = (Number(c.data()?.[field]) || 0) + 1;
+        Object.assign(saved, { billNo: n, billSeries: 'daily', billKey: week });
+        t.set(cRef, { [field]: n, [field + '_t']: Date.now() }, { merge: true });
+      }
+      snaps.forEach((s, i) => t.update(refs[i], { stock: Number(s.data().stock) - stock[i].qty, updatedAt: new Date().toISOString() }));
+      t.set(orderRef, saved);
     });
-    cart = {}; $('pos-cart').innerHTML = ''; posRender(); toast('Bill #' + billNo + ' saved');
+    lastBill = { ...saved, id: orderRef.id, dt: new Date() };
+    clearBill(); toast('Bill ' + billLabel(lastBill) + ' saved');
   } catch (e) { toast(failText(e)); }
-  saving = false;
+  saving = false; renderCart();
+};
+function clearBill() {
+  cart = {}; customItems = {};
+  ['pos-name', 'inv-phone', 'inv-email', 'inv-no', 'inv-date', 'inv-due', 'inv-gstin', 'inv-address', 'b-disc', 'b-notes'].forEach(id => { $(id).value = ''; });
+  $('b-gst').value = '0'; $('inv-status').value = 'Paid'; $('pos-pay').value = 'Cash';
+  billType('pos');
+}
+
+/* ---------- generated bills ---------- */
+let billView = 'new', bills = [], range = 1, unsubBills = null, billsError = '', billsLoading = false, billsDay = '';
+
+function todayStr() { return new Date().toLocaleDateString('en-IN'); }
+function stopBills() { if (unsubBills) { unsubBills(); unsubBills = null; } bills = []; billsDay = ''; }
+function loadBills() {
+  stopBills(); billsError = ''; billsLoading = true; billsDay = todayStr();
+  const since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - (range - 1));
+  unsubBills = onSnapshot(query(collection(db, 'orders'), where('createdAt', '>=', since)), snap => {
+    bills = snap.docs.map(d => ({ ...d.data({ serverTimestamps: 'estimate' }), id: d.id }))
+      .filter(o => o.source === 'billing' && (o.app === 'delivery' || (o.createdBy && !o.createdBy.includes('@'))))
+      .map(o => ({ ...o, dt: o.createdAt?.toDate?.() || new Date() }))
+      .sort((a, b) => b.dt - a.dt);
+    billsLoading = false; renderBills(); renderToday();
+  }, e => { billsLoading = false; billsError = e.code || e.message; renderBills(); });
+}
+window.billTab = function (v) {
+  billView = v;
+  if (v === 'list') { loadBills(); renderBills(); }
+  posRender();
+};
+window.billRange = function (n) { range = n; loadBills(); renderBills(); };
+
+function renderBills() {
+  const open = new Set([...document.querySelectorAll('#pos-bills details[open]')].map(e => e.dataset.id));
+  const day = bills.filter(o => o.dt.toLocaleDateString('en-IN') === todayStr() && o.status !== 'Cancelled');
+  const sum = list => list.reduce((t, o) => t + (Number(o.total) || 0), 0);
+  const stat = (n, l) => `<div><div class="stat-n">${n}</div><div class="stat-l">${l}</div></div>`;
+  $('pos-bills').innerHTML = `<span class="lbl">Billed today</span>
+    <div class="stat-card">${stat(day.length, 'Bills')}${stat(inr(sum(day)), 'Total')}</div>
+    <div class="pay-split">${['Cash', 'UPI', 'Card', 'Credit'].map(m => `<span>${m} <b>${inr(sum(day.filter(o => o.payment === m)))}</b></span>`).join('')}</div>
+    <div class="tabs">${[[1, 'Today'], [7, '7 days'], [30, '30 days']].map(([n, l]) => `<button class="tab-btn ${n === range ? 'active' : ''}" onclick="billRange(${n})">${l}</button>`).join('')}</div>`
+    + (billsError ? `<p class="note">Could not load bills: ${esc(billsError)}</p>`
+    : billsLoading ? '<p class="note">Loading bills…</p>'
+    : !bills.length ? '<p class="note">No bills in this period</p>'
+    : bills.map(o => `<details class="p-card bl" data-id="${o.id}" ${open.has(o.id) ? 'open' : ''}>
+        <summary><span><b>${esc(billLabel(o))}</b> ${esc(o.name || 'Walk-in Customer')}<small>${esc(fmtDate(o.dt))} · ${esc(o.payment || '')}${o.createdBy ? ' · by ' + esc(o.createdBy) : ''}${o.status === 'Cancelled' ? ' · Cancelled' : ''}</small></span><b>${inr(o.total)}</b></summary>
+        ${(o.items || []).map(i => `<div class="row"><span>${esc(i.name)} × ${Number(i.qty) || 0}</span><span>${inr((i.price || 0) * (i.qty || 0))}</span></div>`).join('')}
+        ${o.discountAmount ? `<div class="row"><span>Discount</span><span>− ${inr(o.discountAmount)}</span></div>` : ''}
+        ${o.gstAmount ? `<div class="row"><span>GST</span><span>${inr(o.gstAmount)}</span></div>` : ''}
+        <div class="row tot"><span>Total</span><span>${inr(o.total)}</span></div>
+        <button class="btn-main" style="margin-top:8px;" onclick="copyBill('${o.id}')"><span class="material-symbols-outlined ms" style="font-size:18px;">content_copy</span>Copy thermal bill</button>
+      </details>`).join(''));
+}
+// an app left open overnight starts a fresh "today"
+setInterval(() => { if (unsubBills && billsDay !== todayStr()) { loadBills(); renderBills(); } }, 60000);
+
+/* ---------- thermal bill copy ---------- */
+let lastBill = null;
+function thermalCanvas(o) {
+  const W = 576, P = 20, ops = [];
+  const money = n => (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const m = document.createElement('canvas').getContext('2d');
+  const font = (size, bold) => `${bold ? 'bold ' : ''}${size}px "Courier New", Courier, monospace`;
+  let y = 24;
+  function add(text, { size = 24, bold = false, align = 'left', right = '' } = {}) {
+    m.font = font(size, bold);
+    const max = W - 2 * P - (right ? m.measureText(right).width + 16 : 0);
+    const lines = []; let line = '';
+    for (const ch of String(text)) {
+      if (line && m.measureText(line + ch).width > max) {
+        const cut = line.lastIndexOf(' ');
+        if (cut > 0) { lines.push(line.slice(0, cut)); line = line.slice(cut + 1) + ch; }
+        else { lines.push(line); line = ch; }
+      } else line += ch;
+    }
+    lines.push(line);
+    lines.forEach((t, i) => { y += size * 1.35; ops.push({ t, y, size, bold, align, right: i ? '' : right }); });
+  }
+  const rule = () => { y += 18; ops.push({ rule: true, y }); };
+  const items = o.items || [];
+  const sub = items.reduce((t, i) => t + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  add('SANTHOM STORES', { size: 36, bold: true, align: 'center' });
+  rule(); add(o.gstAmount > 0 ? 'TAX INVOICE' : 'CASH RECEIPT', { bold: true, align: 'center' });
+  if (o.status === 'Cancelled') add('** CANCELLED **', { bold: true, align: 'center' });
+  rule(); add('Bill:', { right: billLabel(o) }); add('Date:', { right: fmtDate(o.dt) });
+  if (o.name && !/^walk-in/i.test(o.name)) add('Cust: ' + o.name);
+  rule(); add('ITEM', { bold: true, right: 'AMOUNT' }); rule();
+  items.forEach(i => { add(i.name, { bold: true }); add(`${i.qty} x ${money(i.price)}`, { right: money(i.qty * i.price) }); });
+  rule(); add('Subtotal', { right: money(sub) });
+  if (o.discountAmount > 0) add('Discount', { right: '-' + money(o.discountAmount) });
+  if (o.gstAmount > 0) add('GST', { right: money(o.gstAmount) });
+  const other = Math.round(((o.total || 0) - (sub - (o.discountAmount || 0)) - (o.gstAmount || 0)) * 100) / 100;
+  if (other) add('Adjustment', { right: money(other) });
+  rule(); add('TOTAL', { size: 32, bold: true, right: 'Rs.' + money(o.total) }); rule();
+  if (o.phone) add('Ph: ' + o.phone);
+  if (o.notes) add('Note: ' + o.notes);
+  if (o.payment) add('Paid by:', { right: o.payment });
+  rule(); add('Thank you! Visit again', { bold: true, align: 'center' });
+
+  const c = document.createElement('canvas'); c.width = W; c.height = Math.ceil(y + 40);
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height); x.fillStyle = '#000'; x.strokeStyle = '#000';
+  ops.forEach(op => {
+    if (op.rule) { x.setLineDash([8, 6]); x.beginPath(); x.moveTo(P, op.y); x.lineTo(W - P, op.y); x.stroke(); return; }
+    x.font = font(op.size, op.bold); x.textAlign = op.align;
+    x.fillText(op.t, op.align === 'center' ? W / 2 : P, op.y);
+    if (op.right) { x.textAlign = 'right'; x.fillText(op.right, W - P, op.y); }
+  });
+  return c;
+}
+window.copyBill = async function (id) {
+  const o = id ? bills.find(b => b.id === id) : lastBill;
+  if (!o) return;
+  const name = 'bill-' + billLabel(o).replace(/[^\w-]+/g, '') + '.png';
+  const blob = new Promise((res, rej) => thermalCanvas(o).toBlob(b => b ? res(b) : rej(new Error('Image failed')), 'image/png'));
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    toast('Thermal bill copied. Paste it in WhatsApp');
+  } catch (_) {
+    try {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(await blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('Could not copy, so the bill image was downloaded');
+    } catch (e) { toast(e.message || 'Could not create the bill image'); }
+  }
 };
 
 /* ---------- install (PWA) ---------- */

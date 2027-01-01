@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="logo.png">
 <title>Santhom Stores – Delivery</title>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..800&family=Anek+Malayalam:wght@400..800&display=swap" rel="stylesheet">
 <style>
 * { font-family: 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
 .ms { font-family: 'Material Symbols Outlined' !important; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; font-variation-settings: 'FILL' 0, 'wght' 500; vertical-align: middle; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; }
@@ -255,6 +256,83 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline:3px so
   #pos.billing #pos-cart { grid-area:3 / 2 / 6 / 3; align-self:start; }
   #pos.billing #pos-bar { display:none !important; }
 }
+
+/* ---------- polish ---------- */
+:root { --accent:#a51d2a; --soft:#fbeeee; }
+body.mode-packing { --accent:#c2410c; --soft:#fff3e8; }
+body { -webkit-font-smoothing:antialiased; }
+button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:transform .1s; }
+button:active:not(:disabled) { transform:scale(.98); }
+#main .cust { padding:14px; gap:12px; border-left:5px solid var(--line); }
+#main .cust:has(.b-red) { border-left-color:#dc2626; }
+#main .cust:has(.b-green) { border-left-color:#16a34a; }
+.avatar { background:var(--soft); color:var(--accent); }
+.cust-name { font-size:16px; font-weight:800; }
+.cust-sub { font-size:13px; }
+.badge { font-size:12px; padding:4px 10px; border-radius:999px; }
+.stat-card { background:#fff; }
+#main .stat-n { font-size:28px; font-variant-numeric:tabular-nums; color:var(--accent) !important; }
+.search-wrap .input-f { min-height:50px; border-radius:999px; }
+.tabs { gap:6px; }
+.tab-btn { min-height:46px; border-radius:12px; font-weight:700; }
+.btn-main { min-height:52px; font-size:15px; border-radius:14px; }
+.btn-main:disabled { opacity:.5; }
+.call { min-height:36px; padding:6px 14px; background:var(--soft); color:var(--accent); border-radius:999px; font-weight:700; }
+.cash { font-size:16px; font-weight:800; border-radius:12px; padding:12px; }
+.done-line { border-radius:12px; }
+.bill-total { font-size:17px; font-variant-numeric:tabular-nums; }
+.it-name { font-size:14px; }
+.cbox { border-radius:20px; }
+.paychips { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:4px; }
+.paychips button { min-height:48px; border:2px solid var(--line); background:#fff; color:#241415; border-radius:12px; font-family:inherit; font-size:14px; font-weight:700; }
+.paychips button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+#pos-sum .row.tot { font-size:22px; }
+@media (prefers-reduced-motion:reduce) { button { transition:none; } }
+
+/* ---------- visual refresh ---------- */
+:root { --g:#8e1826; --g-d:#4f0b13; --accent:#8e1826; --line:#eadfd9; --soft:#f8ecea; --brass:#d4a64a; --paper:#fffdf8; }
+body.mode-packing { --accent:#b4470c; --soft:#fff1e4; }
+*:not(.ms) { font-family:'Anek Latin','Anek Malayalam','Segoe UI',Roboto,sans-serif; }
+body { background:#f3eeec; }
+#topbar { background:linear-gradient(110deg,#4f0b13,#7d1421); border-bottom:3px solid var(--brass); }
+#app-title { font-size:19px !important; letter-spacing:.01em; }
+.logo-sm { border:0; border-radius:50%; box-shadow:0 0 0 2px var(--brass); }
+.stat-card, .cust, .p-card, .cart { background:var(--paper); border-color:var(--line); border-radius:18px; box-shadow:0 1px 2px rgba(79,11,19,.06),0 8px 24px -16px rgba(79,11,19,.35); }
+.stat-l { text-transform:none; letter-spacing:0; font-size:13px; font-weight:500; }
+.lbl, .it-h { text-transform:none; letter-spacing:0; font-size:13px; }
+#pos-tabs { background:#e9dfdc; padding:4px; border-radius:16px; }
+#pos-tabs .tab-btn { background:transparent; }
+#pos-tabs .tab-btn.active { background:var(--paper); color:var(--accent); box-shadow:0 2px 8px rgba(79,11,19,.15); }
+.input-f { background:#fff; border:1.5px solid var(--line); border-radius:12px; }
+.input-f:focus { border-color:var(--accent); box-shadow:0 0 0 4px var(--soft); }
+#pos-q { border-radius:999px; padding:14px 20px; }
+.today { background:linear-gradient(110deg,#4f0b13,#8e1826); border-radius:20px; padding:16px 20px; }
+.today b { font-size:24px; color:#ffe2a3; font-variant-numeric:tabular-nums; }
+.p-card { border-radius:16px; }
+.p-card:hover { border-color:var(--brass); }
+.p-card .ph { width:58px; height:58px; border-radius:14px; background:var(--soft); }
+.p-act button { border-radius:12px !important; }
+/* the bill looks like a paper receipt */
+#pos.billing #pos-cart { position:relative; background:var(--paper); border-radius:18px 18px 0 0; border-bottom:0; padding-bottom:18px; margin-bottom:12px; }
+#pos.billing #pos-cart::after { content:''; position:absolute; left:0; right:0; top:100%; height:10px; background:linear-gradient(135deg,var(--paper) 50%,transparent 50%) 0 0/14px 14px repeat-x, linear-gradient(225deg,var(--paper) 50%,transparent 50%) 0 0/14px 14px repeat-x; }
+#pos-cart .cart > b, #pos-cart > b { display:block; text-align:center; font-size:18px; padding-bottom:10px; border-bottom:2px dashed var(--line); }
+.cl { border-bottom:1px dashed var(--line); }
+#pos-sum { border-top:2px dashed var(--line); margin-top:8px; padding-top:6px; }
+#pos-sum .row.tot { border:0; font-size:28px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.btn-main { background:linear-gradient(180deg,#a61e2e,#83131f); box-shadow:0 8px 18px -10px rgba(79,11,19,.8); }
+.btn-main.dark { background:#4f0b13; }
+body.mode-packing .btn-main { background:#b4470c; }
+.bl { padding:14px 16px; }
+.bl summary > b { font-size:18px; font-variant-numeric:tabular-nums; }
+/* dialogs and QR */
+.cbox { background:var(--paper); box-shadow:0 30px 60px -20px rgba(40,5,10,.55); border-top:5px solid var(--brass); }
+#pay-box img { background:#fff; border:1px solid var(--line); border-radius:18px; padding:8px; margin:10px 0 6px; }
+#pay-box:has([onclick="payAnswer('UPI')"]) { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#pay-box:has([onclick="payAnswer('UPI')"]) > * { grid-column:1 / -1; margin:0; }
+#pay-box [onclick="payAnswer('Cash')"]:has(~ [onclick="payAnswer('UPI')"]), #pay-box [onclick="payAnswer('UPI')"] { grid-column:auto; min-height:88px; font-size:22px; }
+#login-screen { background:radial-gradient(circle at 50% 0,#8e1826,#3d070e 70%); }
+#login-card { background:var(--paper); border:0; border-top:6px solid var(--brass); }
+#app.visible ~ #sidebar { background:var(--paper); }
 </style>
 </head>
 <body>
@@ -306,14 +384,15 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline:3px so
   <div id="pos-cust" class="cart">
     <div class="tabs"><button class="tab-btn active" id="bm-pos" onclick="billType('pos')">POS bill</button><button class="tab-btn" id="bm-invoice" onclick="billType('invoice')">Invoice</button></div>
     <label class="fl">Customer name<input id="pos-name" class="input-f" type="text" placeholder="Walk-in Customer"></label>
-    <div id="inv-fields" class="two"><label class="fl">Phone<input id="inv-phone" class="input-f" type="tel" ></label><label class="fl">Email<input id="inv-email" class="input-f" type="email" ></label><label class="fl">Invoice no.<input id="inv-no" class="input-f" type="text" ></label><label class="fl">Invoice date<input id="inv-date" class="input-f" type="date" ></label><label class="fl">Due date<input id="inv-due" class="input-f" type="date" ></label><label class="fl">GST number<input id="inv-gstin" class="input-f" type="text" ></label><label class="fl">Billing address<input id="inv-address" class="input-f" type="text" ></label><label class="fl">Payment status<select id="inv-status" class="input-f" ><option>Paid</option><option>Unpaid</option><option>Partial</option></select></label></div>
+    <div id="inv-fields" class="two"><label class="fl">Phone<input id="inv-phone" class="input-f" type="tel" ></label><label class="fl">Email<input id="inv-email" class="input-f" type="email" ></label><label class="fl">Invoice no.<input id="inv-no" class="input-f" type="text" ></label><label class="fl">Invoice date<input id="inv-date" class="input-f" type="date" ></label><label class="fl">Due date<input id="inv-due" class="input-f" type="date" ></label><label class="fl">GST number<input id="inv-gstin" class="input-f" type="text" ></label><label class="fl">Billing address<input id="inv-address" class="input-f" type="text" ></label><label class="fl">Payment status<select id="inv-status" class="input-f" ><option>Unpaid</option><option>Partial</option></select></label></div>
   </div>
   <div id="pos-cart" class="cart">
     <b>Bill items</b>
     <div class="cart-items"></div>
     <details class="custom"><summary>+ Add custom item</summary><div class="two"><label class="fl">Item name<input id="ci-name" class="input-f" type="text" ></label><label class="fl">Qty<input id="ci-qty" class="input-f" type="number" min="1" value="1"></label><label class="fl">Price (₹)<input id="ci-price" class="input-f" type="number" min="0"></label><button class="btn-ghost" onclick="addCustom()">Add item</button></div></details>
-    <div class="two"><label class="fl">Discount<input id="b-disc" class="input-f" type="number" min="0" oninput="renderCart()"></label><label class="fl">Discount type<select id="b-disctype" class="input-f" onchange="renderCart()"><option value="flat">₹</option><option value="pct">%</option></select></label><label class="fl">GST<select id="b-gst" class="input-f" onchange="renderCart()"><option value="0">None</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></label><label class="fl">Payment mode<select id="pos-pay" class="input-f" ><option>Cash</option><option>UPI</option><option>Card</option><option>Credit</option></select></label></div>
+    <details class="custom"><summary>Discount, GST and notes</summary><div class="two"><label class="fl">Discount<input id="b-disc" class="input-f" type="number" min="0" oninput="renderCart()"></label><label class="fl">Discount type<select id="b-disctype" class="input-f" onchange="renderCart()"><option value="flat">₹</option><option value="pct">%</option></select></label><label class="fl">GST<select id="b-gst" class="input-f" onchange="renderCart()"><option value="0">None</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></label></div>
     <label class="fl">Notes / terms<input id="b-notes" class="input-f" type="text" placeholder="Thank you for shopping with us"></label>
+    </details>
     <div id="pos-sum"></div>
     <button class="btn-main" id="pos-savebtn" onclick="posSave()">Save bill</button>
     <div id="pos-saved"></div>
@@ -3120,15 +3199,18 @@ const payBtn = (label, js, dark) => `<button class="btn-main ${dark ? 'dark' : '
 const idList = ids => '[' + ids.map(i => `'${i}'`).join(',') + ']';
 function openPay(html) { $('pay-box').innerHTML = html; $('pay-bd').classList.add('open'); }
 window.payAnswer = v => { $('pay-bd').classList.remove('open'); if (payResolve) { payResolve(v); payResolve = null; } };
+function qrHtml(amount) {
+  const q = qrcode(0, 'M');
+  q.addData(`upi://pay?pa=${UPI.pa}&pn=${encodeURIComponent(UPI.pn)}&am=${amount.toFixed(2)}&cu=INR`);
+  q.make();
+  return `<img alt="UPI QR code" src="${q.createDataURL(8, 32)}" style="width:100%;max-width:300px;image-rendering:pixelated;">
+    <div style="font-size:13px;">Pays to <b>${esc(UPI.pn)}</b><br>${esc(UPI.pa)}</div>`;
+}
 window.showQr = function (ids) {
   const g = currentGroup(), due = dueOf(picked(ids));
   if (!due) return;
-  const q = qrcode(0, 'M');
-  q.addData(`upi://pay?pa=${UPI.pa}&pn=${encodeURIComponent(UPI.pn)}&am=${due.toFixed(2)}&cu=INR`);
-  q.make();
   openPay(`<b>${esc(g ? g.name : 'Customer')}</b><div style="font-size:28px;font-weight:800;">${inr(due)}</div>
-    <img alt="UPI QR code" src="${q.createDataURL(8, 32)}" style="width:100%;max-width:300px;image-rendering:pixelated;">
-    <div style="font-size:13px;">Pays to <b>${esc(UPI.pn)}</b><br>${esc(UPI.pa)}</div>
+    ${qrHtml(due)}
     ${payBtn('Payment received', `payAnswer();markPaid(${idList(ids)})`)}${payBtn('Close', 'payAnswer()', true)}`);
 };
 function askPayment(ids, due) {
@@ -3347,6 +3429,7 @@ window.renderCart = function () {
   box.scrollTop = top;
   $('pos-sum').innerHTML = [['Subtotal', t.sub], ['Discount', -t.discount], ['GST', t.gst]].map(([a, v]) => `<div class="row"><span>${a}</span><span>${inr(v)}</span></div>`).join('') + `<div class="row tot"><span>Total</span><span>${inr(t.total)}</span></div>`;
   $('pos-savebtn').disabled = !lines.length;
+  $('pos-savebtn').textContent = !lines.length ? 'Add items to bill' : `Save bill, ${inr(t.total)}`;
   $('pos-bar').style.display = lines.length && section === 'billing' && billView === 'new' ? '' : 'none';
   $('pos-bar').textContent = `View bill · ${lines.reduce((n, l) => n + l.qty, 0)} items · ${inr(t.total)}`;
   $('pos-saved').innerHTML = lastBill ? `<button class="btn-ghost" onclick="copyBill('')">Copy thermal bill ${esc(billLabel(lastBill))}</button>` : '';
@@ -3399,9 +3482,19 @@ window.posStock = async function (id, type) {
 window.posSave = async function () {
   const lines = cartLines(), v = id => $(id).value.trim();
   if (saving || !lines.length) return;
+  const inv = billMode === 'invoice', t0 = totals();
+  openPay(`<b>How will they pay?</b><div style="font-size:28px;font-weight:800;">${inr(t0.total)}</div>
+    ${payBtn('Cash', "payAnswer('Cash')")}${payBtn('UPI', "payAnswer('UPI')")}${payBtn('Card', "payAnswer('Card')", true)}${payBtn('Credit', "payAnswer('Credit')", true)}${payBtn('Cancel', 'payAnswer()', true)}`);
+  const payment = await new Promise(r => { payResolve = r; });
+  if (!payment) return;
+  if (payment === 'UPI' && t0.total > 0) {
+    openPay(`<b>UPI payment</b><div style="font-size:28px;font-weight:800;">${inr(t0.total)}</div>${qrHtml(t0.total)}
+      ${payBtn('Save bill', "payAnswer('ok')")}${payBtn('Cancel', 'payAnswer()', true)}`);
+    if (!await new Promise(r => { payResolve = r; })) return;
+  }
+  if (saving) return;
   saving = true; $('pos-savebtn').disabled = true;
-  const inv = billMode === 'invoice', t0 = totals(), payment = $('pos-pay').value;
-  const status = inv ? $('inv-status').value : 'Paid', paid = status === 'Paid' && payment !== 'Credit';
+  const status = inv ? $('inv-status').value : 'Unpaid';
   const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   const week = d.toLocaleDateString('en-CA'), field = 'd_' + week;
   const orderRef = doc(collection(db, 'orders'));
@@ -3419,7 +3512,7 @@ window.posSave = async function () {
         orderId, source: 'billing', app: 'delivery', billType: billMode,
         name: v('pos-name') || 'Walk-in Customer', phone: inv ? v('inv-phone') : '', email: inv ? v('inv-email') : '', address: inv ? v('inv-address') : '', gstNumber: inv ? v('inv-gstin') : '',
         items, subtotal: t0.sub, discountAmount: t0.discount, promoUsed: t0.discount > 0 ? 'Bill discount' : '', gstPct: t0.gstPct, gstAmount: t0.gst, total: t0.total,
-        payment, paymentStatus: paid ? 'Paid' : (payment === 'Credit' && status === 'Paid' ? 'Unpaid' : status), status: paid ? 'Delivered' : 'Pending',
+        payment, paymentStatus: status, status: !inv ? 'Delivered' : 'Pending',
         deliveryMode: 'pickup', pickupLocation: 'Store Counter (Walk-in)', pickupPointId: '', notes: v('b-notes'),
         invoiceNo: inv ? orderId : '', invoiceDate: inv ? v('inv-date') : '', dueDate: inv ? v('inv-due') : '',
         hostelId: me?.hostelId || stock[0]?.p.hostelId || '', hostelName: me?.hostelName || stock[0]?.p.hostelName || '',
@@ -3441,7 +3534,7 @@ window.posSave = async function () {
 function clearBill() {
   cart = {}; customItems = {};
   ['pos-name', 'inv-phone', 'inv-email', 'inv-no', 'inv-date', 'inv-due', 'inv-gstin', 'inv-address', 'b-disc', 'b-notes'].forEach(id => { $(id).value = ''; });
-  $('b-gst').value = '0'; $('inv-status').value = 'Paid'; $('pos-pay').value = 'Cash';
+  $('b-gst').value = '0'; $('inv-status').value = 'Unpaid';
   billType('pos');
 }
 
@@ -3481,16 +3574,39 @@ function renderBills() {
     : billsLoading ? '<p class="note">Loading bills…</p>'
     : !bills.length ? '<p class="note">No bills in this period</p>'
     : bills.map(o => `<details class="p-card bl" data-id="${o.id}" ${open.has(o.id) ? 'open' : ''}>
-        <summary><span><b>${esc(billLabel(o))}</b> ${esc(o.name || 'Walk-in Customer')}<small>${esc(fmtDate(o.dt))} · ${esc(o.payment || '')}${o.createdBy ? ' · by ' + esc(o.createdBy) : ''}${o.status === 'Cancelled' ? ' · Cancelled' : ''}</small></span><b>${inr(o.total)}</b></summary>
+        <summary><span><b>${esc(billLabel(o))}</b> ${esc(o.name || 'Walk-in Customer')}<small>${esc(fmtDate(o.dt))} · ${esc(o.payment || '')}${o.createdBy ? ' · by ' + esc(o.createdBy) : ''}${o.status === 'Cancelled' ? ' · Cancelled' : ''} · <span class="badge ${isPaid(o) ? 'b-green' : 'b-red'}">${isPaid(o) ? 'Paid' : 'Not paid'}</span></small></span><b>${inr(o.total)}</b></summary>
         ${(o.items || []).map(i => `<div class="row"><span>${esc(i.name)} × ${Number(i.qty) || 0}</span><span>${inr((i.price || 0) * (i.qty || 0))}</span></div>`).join('')}
         ${o.discountAmount ? `<div class="row"><span>Discount</span><span>− ${inr(o.discountAmount)}</span></div>` : ''}
         ${o.gstAmount ? `<div class="row"><span>GST</span><span>${inr(o.gstAmount)}</span></div>` : ''}
         <div class="row tot"><span>Total</span><span>${inr(o.total)}</span></div>
+        ${o.status === 'Cancelled' ? '' : isPaid(o) ? payBtn('Undo paid', `billPaid('${o.id}', false)`, true) : payBtn('Mark as paid', `billPaid('${o.id}', true)`)}
         <button class="btn-main" style="margin-top:8px;" onclick="copyBill('${o.id}')"><span class="material-symbols-outlined ms" style="font-size:18px;">content_copy</span>Copy thermal bill</button>
       </details>`).join(''));
 }
 // an app left open overnight starts a fresh "today"
 setInterval(() => { if (unsubBills && billsDay !== todayStr()) { loadBills(); renderBills(); } }, 60000);
+
+/* ---------- manual paid / undo for counter bills ---------- */
+window.billPaid = async function (id, paid) {
+  $('cf-yes').textContent = paid ? 'Yes, received' : 'Yes, undo';
+  const ok = await askConfirm(paid ? 'Mark as paid?' : 'Undo paid?', paid ? 'Confirm only after the money is received.' : 'This bill will show as not paid again.');
+  $('cf-yes').textContent = MODES[mode].yes;
+  if (!ok) return;
+  try {
+    let status;
+    await runTransaction(db, async t => {
+      const ref = doc(db, 'orders', id), o = (await t.get(ref)).data();
+      if (!o || o.status === 'Cancelled') throw new Error('This bill was cancelled');
+      if (isPaid(o) === paid) { status = o.paymentStatus; return; }
+      const prev = o.prevPaymentStatus && o.prevPaymentStatus !== 'Paid' ? o.prevPaymentStatus : 'Unpaid';
+      const change = paid ? paidFields(o, o.payment || 'Cash') : { paymentStatus: prev, paidVia: '', paidAt: null, paidBy: '', paidByName: '' };
+      status = change.paymentStatus;
+      t.update(ref, change);
+    });
+    if (lastBill && lastBill.id === id) lastBill.paymentStatus = status;
+    toast(paid ? 'Marked as paid' : 'Payment mark removed');
+  } catch (e) { toast(failText(e)); }
+};
 
 /* ---------- thermal bill copy ---------- */
 let lastBill = null;
@@ -3532,7 +3648,7 @@ function thermalCanvas(o) {
   rule(); add('TOTAL', { size: 32, bold: true, right: 'Rs.' + money(o.total) }); rule();
   if (o.phone) add('Ph: ' + o.phone);
   if (o.notes) add('Note: ' + o.notes);
-  if (o.payment) add('Paid by:', { right: o.payment });
+  if (o.payment) add(isPaid(o) ? 'Paid by:' : 'Payment:', { right: isPaid(o) ? o.payment : o.payment + ' (not paid)' });
   rule(); add('Thank you! Visit again', { bold: true, align: 'center' });
 
   const c = document.createElement('canvas'); c.width = W; c.height = Math.ceil(y + 40);

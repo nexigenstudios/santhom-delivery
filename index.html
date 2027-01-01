@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="logo.png">
 <title>Santhom Stores – Delivery</title>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..800&family=Anek+Malayalam:wght@400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 * { font-family: 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
 .ms { font-family: 'Material Symbols Outlined' !important; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; font-variation-settings: 'FILL' 0, 'wght' 500; vertical-align: middle; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; }
@@ -331,13 +331,18 @@ body.mode-packing .btn-main { background:#b4470c; }
 .paym-total { margin:4px 0 14px; padding:14px; border-radius:18px; color:#fff; background:linear-gradient(135deg,#8e1826,#3d070e); box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 24px -14px #3d070e; font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; text-align:center; }
 .paym-total small { display:block; font-size:13px; font-weight:600; color:#f3d9a4; }
 .paym-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; perspective:700px; }
-.paym { border:0; border-radius:20px; padding:14px 8px 12px; cursor:pointer; font:inherit; color:#fff; background:linear-gradient(155deg,var(--a),var(--b)); box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 7px 0 var(--e),0 18px 22px -10px rgba(0,0,0,.45); transform:rotateX(7deg); transition:transform .15s,box-shadow .15s; }
-.paym:hover, .paym:focus-visible { transform:rotateX(0) translateY(-3px); }
-.paym:focus-visible { outline:3px solid #d4a64a; outline-offset:4px; }
-.paym:active { transform:translateY(6px); box-shadow:0 1px 0 var(--e); }
-.paym svg { width:74px; height:60px; filter:drop-shadow(0 7px 5px rgba(0,0,0,.35)); }
-.paym b { display:block; font-size:20px; }
-.paym small { display:block; font-size:12px; opacity:.92; }
+.paym { padding:0 0 10px; overflow:hidden; border:1px solid #e4d9d2; border-radius:16px; cursor:pointer; font:inherit; color:#2b1a1a; background:#fff; box-shadow:0 4px 0 #ddd0c8,0 12px 18px -12px rgba(40,5,10,.45); transition:transform .12s,box-shadow .12s; }
+.paym:hover { transform:translateY(-2px); }
+.paym:focus-visible { outline:3px solid #8e1826; outline-offset:3px; }
+.paym:active { transform:translateY(4px); box-shadow:0 0 0 #ddd0c8; }
+.paym-pic { position:relative; display:flex; align-items:center; justify-content:center; height:96px; margin-bottom:8px; background:var(--a); }
+.paym-pic svg { width:70px; height:58px; }
+.paym-pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#fff; }
+.paym-pic img.logo { object-fit:contain; padding:14px; box-sizing:border-box; }
+.paym b { display:block; font-size:18px; }
+.paym small { display:block; font-size:12px; color:#75605c; }
+.upi-apps { display:flex; justify-content:center; align-items:center; gap:14px; margin:8px 0; }
+.upi-apps img { height:26px; max-width:72px; object-fit:contain; }
 #pos-list .p-card, #pos-cart, #pos-cust { border-radius:18px; border:1px solid #eadfd9; background:linear-gradient(180deg,#fff,#fffaf0); box-shadow:inset 0 1px 0 #fff,0 5px 0 #eadfd9,0 16px 24px -16px rgba(79,11,19,.45); margin-bottom:14px; }
 #pos-list .p-card img { border-radius:14px; box-shadow:0 10px 14px -8px rgba(40,5,10,.55); }
 #pos-savebtn, #pos-bar { border-radius:16px; box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 0 #4f0b13,0 16px 20px -10px rgba(79,11,19,.6); }
@@ -345,6 +350,54 @@ body.mode-packing .btn-main { background:#b4470c; }
 #login-screen { background:radial-gradient(circle at 50% 0,#8e1826,#3d070e 70%); }
 #login-card { background:var(--paper); border:0; border-top:6px solid var(--brass); }
 #app.visible ~ #sidebar { background:var(--paper); }
+
+/* ---------- design system: one typeface, one scale, quiet surfaces ---------- */
+:root { --ink:#231a1a; --muted:#6f5f5c; --line:#e6deda; --paper:#fff; --r-s:8px; --r:12px; --shadow:0 1px 2px rgba(35,20,20,.07); }
+*:not(.ms) { font-family:'IBM Plex Sans','IBM Plex Sans Malayalam',system-ui,sans-serif; }
+body { background:#f6f4f3; color:var(--ink); font-size:15px; line-height:1.5; }
+#topbar { background:var(--g-d); border-bottom:1px solid #3a080e; }
+#app-title { font-size:18px !important; font-weight:600; letter-spacing:0; }
+.logo-sm { box-shadow:0 0 0 1px rgba(255,255,255,.35); }
+.stat-card, .cust, .p-card, .cart, #pos-list .p-card, #pos-cart, #pos-cust { background:var(--paper); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); }
+#pos-list .p-card, #pos-cust { margin-bottom:0; }
+.p-card:hover { border-color:#c9b8b2; }
+.p-card .ph, #pos-list .p-card img { border-radius:var(--r-s); box-shadow:none; }
+.p-card b, .cust-name { font-size:15px; font-weight:600; line-height:1.35; }
+.cust-sub, .cl-n small, .bl summary small { font-size:13px; color:var(--muted); }
+#main .stat-n { font-size:24px; font-weight:600; }
+.stat-l, .lbl, .it-h, .fl { font-size:13px; font-weight:500; color:var(--muted); }
+.input-f, #pos-q, .search-wrap .input-f { border:1px solid #d8cdc8; border-radius:var(--r-s); min-height:46px; }
+#pos-q { padding:11px 14px; }
+.input-f:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--soft); }
+.tabs { gap:4px; }
+.tab-btn { border-radius:var(--r-s); font-weight:600; font-size:14px; }
+#pos-tabs { border-radius:var(--r); }
+.btn-main, .btn-main.dark, #pos-savebtn, #pos-bar { min-height:48px; border-radius:var(--r-s); font-size:15px; font-weight:600; box-shadow:var(--shadow); }
+.btn-main { background:var(--g); }
+.btn-main.dark { background:#fff; color:var(--g); border:1px solid #d8cdc8; }
+#pos-savebtn, #pos-bar { background:var(--g); }
+body.mode-packing .btn-main:not(.dark) { background:var(--accent); }
+.p-act button { border-radius:var(--r-s) !important; font-weight:600; }
+.badge { font-size:12px; font-weight:600; border-radius:6px; padding:3px 8px; }
+.call { border-radius:var(--r-s); font-weight:600; }
+.today { background:var(--g-d); border-radius:var(--r); padding:14px 16px; }
+.today b { font-size:20px; font-weight:600; color:#fff; }
+#pos.billing #pos-cart { border-radius:var(--r); border-bottom:1px solid var(--line); margin-bottom:0; }
+#pos.billing #pos-cart::after { display:none; }
+#pos-cart .cart > b, #pos-cart > b { text-align:left; font-size:16px; font-weight:600; border-bottom:1px solid var(--line); }
+.cl { border-bottom:1px solid var(--line); padding:10px 0; }
+.cl-n, .cl-a { font-size:14px; font-weight:600; }
+#pos-sum { border-top:1px solid var(--ink); }
+#pos-sum .row.tot { font-size:22px; font-weight:700; color:var(--ink); }
+.cbox { border-top:0; border-radius:16px; }
+.paym-total { background:none; box-shadow:none; color:var(--ink); padding:0 0 4px; font-size:32px; font-weight:700; }
+.paym-total small { color:var(--muted); font-weight:500; }
+.paym { border-radius:var(--r); box-shadow:var(--shadow); }
+.paym:active { transform:translateY(1px); }
+.paym b { font-size:16px; font-weight:600; }
+.sb-item { border-radius:var(--r-s); font-weight:500; }
+#login-screen { background:var(--g-d); }
+#login-card { border-top:0; border-radius:16px; }
 </style>
 </head>
 <body>
@@ -3497,18 +3550,22 @@ const PAY_ART = {
   Card: `<rect x="8" y="12" width="60" height="40" rx="7" fill="#fde68a"/><rect x="8" y="20" width="60" height="9" fill="#78350f"/><rect x="15" y="35" width="13" height="10" rx="2" fill="#d97706"/><path d="M34 44h26" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>`,
   Credit: `<rect x="18" y="5" width="42" height="54" rx="6" fill="#fff"/><rect x="18" y="5" width="9" height="54" rx="3" fill="#fca5a5"/><path d="M33 18h20M33 28h20M33 38h11" stroke="#7f1d1d" stroke-width="3.5" stroke-linecap="round"/><circle cx="55" cy="48" r="11" fill="#f59e0b"/><path d="M55 42v6h5" stroke="#fff" stroke-width="3" fill="none"/>`
 };
-const payTile = (v, hint, a, b, e) => `<button class="paym" style="--a:${a};--b:${b};--e:${e}" onclick="payAnswer('${v}')"><svg viewBox="0 0 76 64" aria-hidden="true">${PAY_ART[v]}</svg><b>${v}</b><small>${hint}</small></button>`;
+// Images load from Wikimedia Commons (photos are CC0). If one fails, the drawing shows instead.
+const wiki = (file, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
+const PAY_IMG = { Cash: 'Indian 50-rupees banknote closeup (68912).jpg', UPI: 'UPI-Logo-vector.svg', Card: 'Card Payment (176811287).jpeg', Credit: 'Account Book Ledger MET DP214203.jpg' };
+const payTile = (v, hint, tint) => `<button class="paym" style="--a:${tint}" onclick="payAnswer('${v}')"><span class="paym-pic"><svg viewBox="0 0 76 64" aria-hidden="true">${PAY_ART[v]}</svg><img class="${v === 'UPI' ? 'logo' : ''}" src="${wiki(PAY_IMG[v], 500)}" alt="" onerror="this.remove()"></span><b>${v}</b><small>${hint}</small></button>`;
+const upiApps = () => `<div class="upi-apps">${['UPI-Logo-vector.svg', 'Google Pay Logo.svg', 'PhonePe Logo.svg', 'Paytm Logo (standalone).svg'].map(f => `<img src="${wiki(f, 250)}" alt="${f.split(/[ -]Logo/)[0]}" onerror="this.remove()">`).join('')}</div>`;
 window.posSave = async function () {
   const lines = cartLines(), v = id => $(id).value.trim();
   if (saving || !lines.length) return;
   const inv = billMode === 'invoice', t0 = totals();
   openPay(`<div class="paym-total"><small>How will they pay?</small>${inr(t0.total)}</div>
-    <div class="paym-grid">${payTile('Cash', 'Notes and coins', '#22a55a', '#0f6b37', '#0a4a26')}${payTile('UPI', 'Scan QR', '#6366f1', '#3730a3', '#25206e')}${payTile('Card', 'Debit or credit', '#e0a020', '#a35f08', '#70400a')}${payTile('Credit', 'Pay later', '#c0344a', '#7f1220', '#4f0b13')}</div>
+    <div class="paym-grid">${payTile('Cash', 'Notes and coins', '#1f7a46')}${payTile('UPI', 'Scan QR', '#3f3a9e')}${payTile('Card', 'Debit or credit', '#9a6410')}${payTile('Credit', 'Pay later', '#8e1826')}</div>
     ${payBtn('Cancel', 'payAnswer()', true)}`);
   const payment = await new Promise(r => { payResolve = r; });
   if (!payment) return;
   if (payment === 'UPI' && t0.total > 0) {
-    openPay(`<div class="paym-total"><small>Scan to pay by UPI</small>${inr(t0.total)}</div>${qrHtml(t0.total)}
+    openPay(`<div class="paym-total"><small>Scan to pay by UPI</small>${inr(t0.total)}</div>${upiApps()}${qrHtml(t0.total)}
       ${payBtn('Save bill', "payAnswer('ok')")}${payBtn('Cancel', 'payAnswer()', true)}`);
     if (!await new Promise(r => { payResolve = r; })) return;
   }
